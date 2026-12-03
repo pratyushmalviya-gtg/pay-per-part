@@ -202,7 +202,7 @@ input{font-family:inherit}
 </sc-if>
 <sc-if value="{{ob3}}" hint-placeholder-val="{{ false }}">
 <div style="width:300px;border-radius:24px;border:1px solid var(--surf-stroke);background:linear-gradient(#1F1F1F,#0A0A0A);padding:20px;display:flex;flex-direction:column;gap:12px">
-<div style="display:flex;justify-content:space-between;align-items:center"><span style="font:700 15px/1.3 var(--font-ui)">Hostel Diaries</span><span style="padding:4px 12px;border-radius:999px;background:var(--green-tint);color:var(--green-soft);font:700 12px/1.4 var(--font-ui)">{{obOwn}} of 10 yours</span></div>
+<div style="display:flex;justify-content:space-between;align-items:center"><span style="font:700 15px/1.3 var(--font-ui)">Hostel Diaries</span><span style="padding:4px 12px;border-radius:999px;background:var(--green-tint);color:var(--green-soft);font:700 12px/1.4 var(--font-ui)">Full series ₹9</span></div>
 <div style="display:flex;gap:6px"><sc-for list="{{obBars}}" as="b" hint-placeholder-count="10"><span style="flex:1;height:6px;border-radius:3px;background:{{b.bg}};transition:background .4s"></span></sc-for></div>
 <div style="font:600 13px/1.4 var(--font-ui)">{{obOwnLine}}</div>
 <div style="font:500 13px/1.4 var(--font-ui);color:var(--fg-dim)">No expiry. Watch again whenever you like.</div>
@@ -224,7 +224,7 @@ input{font-family:inherit}
 <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
 <div>
 <h1 style="margin:0;font:700 28px/1.1 var(--font-ui);letter-spacing:-0.05em">Watch and learn</h1>
-<div style="margin-top:6px;font:500 13px/1.4 var(--font-ui);letter-spacing:-0.03em;color:var(--fg-dim)">Mini series, courses and more. Pay only for the part you want.</div>
+<div style="margin-top:6px;font:500 13px/1.4 var(--font-ui);letter-spacing:-0.03em;color:var(--fg-dim)">Mini series, courses and more. One small price for the whole thing.</div>
 </div>
 <button onClick="{{goLibrary}}" style="height:44px;flex:none;padding:0 14px;border-radius:22px;border:1px solid var(--surf-stroke);background:transparent;color:var(--fg-1);font:700 13px/1 var(--font-ui)">My library {{libCount}}</button>
 </div>
@@ -253,7 +253,7 @@ input{font-family:inherit}
 <span style="flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:5px">
 <span style="font:700 15px/1.25 var(--font-ui);letter-spacing:-0.04em">{{t.name}}</span>
 <span style="font:500 12px/1.3 var(--font-ui);color:var(--fg-dim)">{{t.creator}}</span>
-<span style="font:600 12px/1.3 var(--font-ui)">{{t.meta}}</span>
+<span style="font:600 12px/1.3 var(--font-ui)">{{t.meta}} <s style="opacity:.5;font-weight:500">₹{{t.mrp}}</s></span>
 <span style="align-self:flex-start;padding:4px 10px;border-radius:999px;background:var(--green-tint);color:var(--green-soft);font:700 11px/1.3 var(--font-ui)">{{t.pill}}</span>
 </span>
 </button>
@@ -276,7 +276,7 @@ input{font-family:inherit}
 <span style="position:absolute;left:12px;top:12px;padding:5px 10px;border-radius:999px;background:rgba(0,0,0,.5);font:700 11px/1 var(--font-ui)">{{pvLabel}}</span>
 <sc-if value="{{pvShowPlay}}" hint-placeholder-val="{{ false }}"><span style="position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:28px;background:rgba(255,255,255,.92);color:#101010;display:grid;place-items:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span></sc-if>
 <span style="position:absolute;left:12px;right:12px;bottom:10px;display:flex;flex-direction:column;gap:6px"><span style="font:700 11px/1 var(--font-ui);opacity:.9">{{pvTime}}</span><span style="display:block;height:4px;border-radius:2px;background:rgba(255,255,255,.25)"><span style="display:block;width:{{pvPct}};height:100%;border-radius:2px;background:var(--fam-orange-cta)"></span></span></span>
-<sc-if value="{{pvEnded}}" hint-placeholder-val="{{ false }}"><span style="position:absolute;inset:0;background:rgba(0,0,0,.66);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:0 24px"><span style="font:700 16px/1.3 var(--font-ui);letter-spacing:-0.03em">That was the free preview</span><span style="font:500 13px/1.4 var(--font-ui);color:rgba(255,255,255,.8)">Liked it? Unlock a {{tp.unit}} below. Tap to replay.</span></span></sc-if>
+<sc-if value="{{pvEnded}}" hint-placeholder-val="{{ false }}"><span style="position:absolute;inset:0;background:rgba(0,0,0,.66);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:0 24px"><span style="font:700 16px/1.3 var(--font-ui);letter-spacing:-0.03em">That was the free preview</span><span style="font:500 13px/1.4 var(--font-ui);color:rgba(255,255,255,.8)">Liked it? Unlock the full thing below. Tap to replay.</span></span></sc-if>
 </button>
 <div style="display:flex;flex-direction:column;gap:6px">
 <h1 style="margin:0;font:700 24px/1.2 var(--font-ui);letter-spacing:-0.05em">{{tp.name}}</h1>
@@ -290,7 +290,7 @@ input{font-family:inherit}
 <button onClick="{{buyBundle}}" style="height:44px;padding:0 16px;border:0;border-radius:22px;background:var(--fg-2);color:#101010;font:700 14px/1 var(--font-ui);flex:none">{{bundleBtn}}</button>
 </div>
 </sc-if>
-<div style="display:flex;flex-direction:column;gap:2px"><h2 style="margin:0;font:700 18px/1.3 var(--font-ui);letter-spacing:-0.04em">{{chHead}}</h2><span style="font:500 12px/1.4 var(--font-ui);color:var(--fg-dim)">Tap the {{tp.unit}}s you want. What you unlock is yours for good.</span></div>
+<div style="display:flex;flex-direction:column;gap:2px"><h2 style="margin:0;font:700 18px/1.3 var(--font-ui);letter-spacing:-0.04em">{{chHead}}</h2><span style="font:500 12px/1.4 var(--font-ui);color:var(--fg-dim)">One unlock covers every {{tp.unit}}. Yours for good.</span></div>
 <div style="display:flex;flex-direction:column;gap:8px">
 <sc-for list="{{rows}}" as="r" hint-placeholder-count="6">
 <button onClick="{{r.tap}}" aria-pressed="{{r.picked}}" style="text-align:left;display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 14px;border-radius:18px;border:{{r.bw}} solid {{r.bd}};background:{{r.bg}};color:var(--fg-1)">
@@ -309,9 +309,9 @@ input{font-family:inherit}
 <div style="flex:none;border-top:1px solid var(--surf-stroke);background:var(--surf-bottom);padding:12px 20px 22px;display:flex;flex-direction:column;gap:10px">
 <sc-if value="{{showNudge}}" hint-placeholder-val="{{ false }}"><div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:rgba(255,173,0,.14);border:1px solid var(--fam-orange-cta)"><span style="flex:1;font:600 12px/1.4 var(--font-ui)">{{nudgeText}}</span><button onClick="{{nudgeGo}}" style="height:40px;padding:0 14px;border:0;border-radius:20px;background:var(--fam-orange-cta);color:#101010;font:700 13px/1 var(--font-ui);flex:none">Unlock all</button></div></sc-if>
 <div style="display:flex;align-items:center;gap:12px">
-<div style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font:600 12px/1.3 var(--font-ui);color:var(--fg-dim)">{{selLabel}}</span><span style="font:800 24px/1 var(--font-display);letter-spacing:-0.04em">₹{{selTotal}}</span></div>
-<button onClick="{{clearSel}}" style="height:48px;padding:0 14px;border-radius:24px;border:1px solid var(--surf-stroke);background:transparent;color:var(--fg-1);font:700 13px/1 var(--font-ui)">Clear</button>
-<button onClick="{{unlockSel}}" style="height:52px;padding:0 26px;border:0;border-radius:26px;background:var(--fam-orange-cta);color:#101010;font:700 16px/1 var(--font-ui);letter-spacing:-0.04em;box-shadow:var(--shadow-cta)">Unlock</button>
+<div style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font:600 12px/1.3 var(--font-ui);color:var(--fg-dim)">{{selLabel}}</span><span style="display:flex;align-items:baseline;gap:8px"><span style="font:800 24px/1 var(--font-display);letter-spacing:-0.04em">₹{{selTotal}}</span><s style="font:600 14px/1 var(--font-ui);opacity:.5">₹{{selMrp}}</s></span></div>
+
+<button onClick="{{unlockSel}}" style="height:52px;padding:0 26px;border:0;border-radius:26px;background:var(--fam-orange-cta);color:#101010;font:700 16px/1 var(--font-ui);letter-spacing:-0.04em;box-shadow:var(--shadow-cta)">Unlock all</button>
 </div>
 </div>
 </sc-if>
@@ -397,7 +397,7 @@ input{font-family:inherit}
 <div style="font:700 14px/1.3 var(--font-ui)">{{payFor}}</div>
 <div style="display:flex;flex-direction:column;gap:8px">
 <sc-for list="{{payItems}}" as="i" hint-placeholder-count="3"><div style="display:flex;justify-content:space-between;gap:12px;font:500 14px/1.3 var(--font-ui)"><span style="color:var(--fg-dark-muted)">{{i.t}}</span><b style="font-weight:700">{{i.p}}</b></div></sc-for>
-<sc-if value="{{paySaving}}" hint-placeholder-val="{{ false }}"><div style="display:flex;justify-content:space-between;font:700 14px/1.3 var(--font-ui);color:#1B7A3E"><span>Bundle saving</span><span>−₹{{paySavingAmt}}</span></div></sc-if>
+<sc-if value="{{paySaving}}" hint-placeholder-val="{{ false }}"><div style="display:flex;justify-content:space-between;font:700 14px/1.3 var(--font-ui);color:#1B7A3E"><span>Launch offer</span><span>−₹{{paySavingAmt}}</span></div></sc-if>
 </div>
 <sc-if value="{{coinRow}}" hint-placeholder-val="{{ false }}"><button onClick="{{toggleCoins}}" aria-pressed="{{coinsOn}}" style="min-height:52px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 16px;border-radius:16px;border:1.5px solid {{coinBd}};background:transparent;color:var(--fg-dark);font:700 14px/1.3 var(--font-ui);text-align:left"><span>Use ₹{{coinMax}} of reward coins</span><span style="width:22px;height:22px;border-radius:11px;border:2px solid {{coinBd}};background:{{coinFill}}"></span></button></sc-if>
 <div style="height:1px;background:#D8D8D8"></div>
@@ -475,7 +475,8 @@ const mmss = (t) => { t = Math.max(0, Math.round(t)); return Math.floor(t / 60) 
 const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
 const unitOf = (ti) => (ti.kind === 'series' ? 'episode' : 'chapter');
 const PV_DUR = 20, PL_DUR = 24;
-const chPrice = (s, ti, i) => (i === 0 && s.settings.free === 'on' ? 0 : ti.chapters[i][2]);
+const PRICE = 9, MRPOF = (ti) => (ti.kind === 'series' ? 29 : 199), KINDW = (ti) => (ti.kind === 'series' ? 'series' : 'course');
+const chPrice = (s, ti, i) => (i === 0 && s.settings.free === 'on' ? 0 : PRICE);
 const ownedOf = (s, id) => s.owned[id] || [];
 const canWatch = (s, ti, i) => chPrice(s, ti, i) === 0 || ownedOf(s, ti.id).includes(i);
 const remaining = (s, ti) => ti.chapters.map((c, i) => i).filter((i) => !canWatch(s, ti, i));
@@ -489,7 +490,7 @@ class Component extends DCLogic {
     const ret = user === 'returning';
     return Object.assign({
       screen: 'ob', ob: 0, cat: 'all', q: '', tid: null, sel: [],
-      owned: ret ? { money101: [1, 2], hostel: [1, 2, 3] } : {}, doneCh: ret ? { money101: [0, 1], hostel: [0] } : {}, spent: ret ? 79 : 0,
+      owned: ret ? { money101: T('money101').chapters.map((c, i) => i), hostel: T('hostel').chapters.map((c, i) => i) } : {}, doneCh: ret ? { money101: [0, 1], hostel: [0] } : {}, spent: ret ? 18 : 0,
       last: ret ? { tid: 'money101', idx: 2 } : null, pv: { t: 0, on: false, ended: false }, pl: null, clock: 0,
       sheet: null, pay: 'idle', buy: null, useCoins: false, coinBal: 120, unlocked: null,
       settings: { pay: 'success', user, free: 'on', nudge: 'on' }
@@ -529,22 +530,22 @@ class Component extends DCLogic {
   renderVals() {
     const s = this.state, st = s.settings;
     const ti = T(s.tid || 'money101'), unit = unitOf(ti), own = ownedOf(s, ti.id);
-    const rem = remaining(s, ti), sumRem = sumOf(s, ti, rem), disc = rem.length ? bundleFor(s, ti, rem) : 0;
-    const sel = s.sel.slice().sort((a, b) => a - b), selSum = sumOf(s, ti, sel);
+    const rem = remaining(s, ti), mrp = MRPOF(ti), sumRem = mrp, disc = PRICE;
+    const sel = [], selSum = 0;
     const coversAll = sel.length > 0 && rem.length > 0 && sel.length === rem.length;
     const selTotal = coversAll ? Math.min(selSum, disc) : selSum;
     const nudge = st.nudge === 'on' && sel.length >= 2 && !coversAll && selSum >= disc && disc < sumRem;
     const doneOf = (id) => s.doneCh[id] || [];
     // ---- onboarding
     const ob = [
-      { t: 'Unlock just what you need', sub: 'Mini series, courses, study and skills. Unlock one episode or chapter at a time.' },
+      { t: 'The whole series for ₹9', sub: 'Mini series, courses, study and skills. One small price and every episode is yours.' },
       { t: 'Try it free first', sub: 'Every title has a free preview, and the first part is often free too.' },
       { t: 'Unlock it, keep it', sub: 'No subscription, no expiry. Everything you unlock stays in your library.' }
     ];
     const ck = s.clock || 0, obFront = Math.floor(ck / 2) % OB_IDS.length;
     const obFan = OB_IDS.map((id, k) => {
       const t = T(id), sl = (k - obFront + OB_IDS.length) % OB_IDS.length, vis = sl < 3;
-      const line = t.kind === 'series' ? 'Episode 1 free · then ₹' + t.chapters[1][2] : 'Chapter 1 free · then ₹' + t.chapters[1][2];
+      const line = (t.kind === 'series' ? 'Episode 1 free · full series ₹9' : 'Chapter 1 free · full course ₹9');
       return { g1: t.g[0], g2: t.g[1], mark: t.mark, kind: KIND_LABEL(t), name: t.name, line, op: vis ? 1 - sl * 0.22 : 0, z: 10 - sl,
         xf: vis ? 'translate(' + sl * 34 + 'px,' + (-sl * 12) + 'px) scale(' + (1 - sl * 0.07) + ') rotate(' + sl * 3 + 'deg)' : 'translate(120px,-30px) scale(.8)' };
     });
@@ -559,7 +560,7 @@ class Component extends DCLogic {
     .sort((x, y) => (s.cat === 'all' && !q ? (y.kind === 'series') - (x.kind === 'series') : 0)).map((t) => {
       const paid = t.chapters.map((c, i) => chPrice(s, t, i)).filter((p) => p > 0);
       return { name: t.name, creator: t.creator, g1: t.g[0], g2: t.g[1], mark: t.mark, kindLabel: t.kind === 'series' ? 'SERIES' : t.cat.toUpperCase(),
-        meta: plural(t.chapters.length, unitOf(t)) + ' · from ₹' + Math.min.apply(null, paid), pill: st.free === 'on' ? (t.kind === 'series' ? 'Episode 1 free' : 'Chapter 1 free') : 'Free preview',
+        meta: plural(t.chapters.length, unitOf(t)) + ' · ₹' + PRICE, mrp: MRPOF(t), pill: st.free === 'on' ? (t.kind === 'series' ? 'Episode 1 free' : 'Chapter 1 free') : 'Free preview',
         open: () => this.openTitle(t.id) };
     });
     const libIds = Object.keys(s.owned).filter((id) => (s.owned[id] || []).length).concat(Object.keys(s.doneCh).filter((id) => !(s.owned[id] || []).length && (s.doneCh[id] || []).length));
@@ -567,10 +568,10 @@ class Component extends DCLogic {
     const rows = ti.chapters.map((c, i) => {
       const p = chPrice(s, ti, i), can = canWatch(s, ti, i), picked = sel.includes(i), isOwn = own.includes(i), watched = doneOf(ti.id).includes(i);
       return { n: i + 1, title: c[0], meta: c[1] + ' min' + (watched ? ' · Watched' : ''), canWatch: can, isLocked: !can && !picked, picked,
-        chip: isOwn ? 'Owned' : p === 0 ? 'Free' : '₹' + p, chipBg: can ? 'var(--green-tint)' : picked ? 'var(--fam-orange-cta)' : 'rgba(255,255,255,.1)', chipFg: can ? 'var(--green-soft)' : picked ? '#101010' : 'var(--fg-1)',
+        chip: isOwn ? 'Unlocked' : p === 0 ? 'Free' : 'Locked', chipBg: can ? 'var(--green-tint)' : picked ? 'var(--fam-orange-cta)' : 'rgba(255,255,255,.1)', chipFg: can ? 'var(--green-soft)' : picked ? '#101010' : 'var(--fg-1)',
         ctlBg: picked ? 'var(--fam-orange-cta)' : can ? 'rgba(255,255,255,.1)' : 'transparent', ctlFg: picked ? '#101010' : '#FFFFFF', ctlBd: picked ? 'var(--fam-orange-cta)' : can ? 'transparent' : 'var(--surf-stroke)',
         bd: picked ? 'var(--fam-orange-cta)' : 'var(--surf-stroke)', bw: picked ? '2px' : '1px', bg: picked ? 'rgba(255,173,0,.12)' : 'var(--surf-card)',
-        tap: () => { if (can) this.watch(ti.id, i); else { const c2 = this.state; this.setState({ sel: c2.sel.includes(i) ? c2.sel.filter((x) => x !== i) : c2.sel.concat([i]) }); } } };
+        tap: () => { if (can) this.watch(ti.id, i); else this.openPay(ti.id, remaining(this.state, ti), true, PRICE); } };
     });
     const pv = s.pv;
     // ---- player
@@ -583,21 +584,21 @@ class Component extends DCLogic {
     // ---- pay sheet
     const buy = s.buy, bt = T(buy ? buy.tid : ti.id), bu = unitOf(bt), bsum = buy ? sumOf(s, bt, buy.idxs) : 0;
     const coinMax = buy ? Math.min(s.coinBal, Math.floor(buy.price * 0.1)) : 0, payTotal = buy ? buy.price - (s.useCoins ? coinMax : 0) : 0;
-    const payItems = buy ? buy.idxs.slice(0, 4).map((i) => ({ t: (i + 1) + '. ' + bt.chapters[i][0], p: '₹' + chPrice(s, bt, i) })).concat(buy.idxs.length > 4 ? [{ t: '+ ' + plural(buy.idxs.length - 4, bu), p: '₹' + sumOf(s, bt, buy.idxs.slice(4)) }] : []) : [];
+    const payItems = buy ? [{ t: 'Full ' + KINDW(bt) + ' · ' + plural(bt.chapters.length, bu), p: '₹' + MRPOF(bt) }] : [];
     const seg = (key, title, opts) => ({ title, opts: opts.map((o) => ({ label: o[1], pick: () => this.setSetting(key, o[0]), bg: st[key] === o[0] ? '#141414' : '#FFFFFF', fg: st[key] === o[0] ? '#FFFFFF' : '#141414' })) });
     // ---- library
     const libRows = libIds.map((id) => {
       const t = T(id), u = unitOf(t), acc = t.chapters.map((c, i) => canWatch(s, t, i)), done = doneOf(id), left = remaining(s, t);
       const nextIdx = acc.findIndex((a, i) => a && !done.includes(i));
-      return { name: t.name, g1: t.g[0], g2: t.g[1], mark: t.mark, sub: acc.filter(Boolean).length + ' of ' + t.chapters.length + ' ' + u + 's unlocked · ' + done.length + ' watched',
+      return { name: t.name, g1: t.g[0], g2: t.g[1], mark: t.mark, sub: left.length ? 'Free ' + u + ' watched · unlock all for ₹9' : 'Full ' + KINDW(t) + ' unlocked · ' + done.length + ' of ' + t.chapters.length + ' watched',
         bars: t.chapters.map((c, i) => ({ bg: done.includes(i) ? 'var(--green-soft)' : acc[i] ? 'var(--fam-orange-cta)' : 'rgba(255,255,255,.14)' })),
         contLabel: nextIdx >= 0 ? 'Continue ' + u + ' ' + (nextIdx + 1) : 'Watch again', cont: () => this.watch(id, nextIdx >= 0 ? nextIdx : 0),
-        moreLabel: left.length ? 'Unlock more' : 'Open', more: () => this.openTitle(id, false) };
+        moreLabel: left.length ? 'Unlock for ₹9' : 'Open', more: () => this.openTitle(id, false) };
     });
     const totalParts = Object.keys(s.owned).reduce((a, id) => a + (s.owned[id] || []).length, 0);
     return {
       showOb: s.screen === 'ob', showHome: s.screen === 'home', showTitle: s.screen === 'title', showPlayer: s.screen === 'player', showDone: s.screen === 'done', showLibrary: s.screen === 'library',
-      obFan, obKinds, obPv, obOwn: obOwnN, obBars, obOwnLine: 'Episode ' + obOwnN + ' unlocked for ₹7',
+      obFan, obKinds, obPv, obOwn: obOwnN, obBars, obOwnLine: 'Now playing: episode ' + obOwnN,
       ob1: s.ob === 0, ob2: s.ob === 1, ob3: s.ob === 2, obTitle: ob[s.ob].t, obSub: ob[s.ob].sub, obCta: s.ob === 2 ? 'Start exploring' : 'Next',
       obDots: ob.map((o, i) => ({ w: i === s.ob ? '20px' : '6px', c: i === s.ob ? '#F5F5F5' : '#4A474A' })),
       obNext: () => { if (this.state.ob < 2) this.setState({ ob: this.state.ob + 1 }); else this.setState({ screen: 'home', ob: 0 }); },
@@ -606,45 +607,45 @@ class Component extends DCLogic {
       q: s.q, search: (e) => this.setState({ q: e.target.value }),
       cats: CATS.map((c) => ({ label: c === 'all' ? 'All' : c, on: s.cat === c, bd: s.cat === c ? 'var(--fam-orange-cta)' : 'var(--surf-stroke)', bg: s.cat === c ? 'rgba(255,173,0,.14)' : 'transparent', fg: s.cat === c ? 'var(--fam-orange-soft)' : 'var(--fg-1)', pick: () => this.setState({ cat: c }) })),
       list, listEmpty: list.length === 0,
-      heroOn: s.cat === 'all' && !q, hero: (() => { const h = T('hostel'); return { name: h.name, sub: 'Episode 1 free · ' + h.chapters.length + ' episodes from ₹' + h.chapters[0][2], g1: h.g[0], g2: h.g[1], mark: h.mark, open: () => this.openTitle(h.id) }; })(),
+      heroOn: s.cat === 'all' && !q, hero: (() => { const h = T('hostel'); return { name: h.name, sub: 'Episode 1 free · full series ₹' + PRICE, g1: h.g[0], g2: h.g[1], mark: h.mark, open: () => this.openTitle(h.id) }; })(),
       hasCont: !!s.last, cont: (() => { if (!s.last) return { name: '', sub: '', g1: '#000', g2: '#000', tap: () => {} }; const t = T(s.last.tid); return { name: t.name, sub: unitOf(t) + ' ' + (s.last.idx + 1) + ' · ' + t.chapters[s.last.idx][0], g1: t.g[0], g2: t.g[1], tap: () => this.watch(s.last.tid, s.last.idx) }; })(),
       libCount: libIds.length ? '· ' + libIds.length : '', goLibrary: () => this.setState({ screen: 'library' }), goHome: () => this.setState({ screen: 'home', sheet: null }),
       // title page
       tp: { name: ti.name, creator: ti.creator, init: ti.init, bio: ti.bio, stats: ti.stats, about: ti.about, g1: ti.g[0], g2: ti.g[1], mark: ti.mark, unit, kindLabel: ti.kind === 'series' ? 'MINI SERIES' : ti.cat.toUpperCase() },
       pvLabel: 'Free preview', pvTime: mmss((pv.t / PV_DUR) * 90) + ' / 1:30', pvPct: (pv.t / PV_DUR) * 100 + '%', pvShowPlay: !pv.on, pvEnded: pv.ended, pvAria: pv.on ? 'Pause the preview' : 'Play the preview',
       pvToggle: () => { const c = this.state; this.setState({ pv: c.pv.ended ? { t: 0, on: true, ended: false } : { t: c.pv.t, on: !c.pv.on, ended: false } }); },
-      hasBundle: rem.length >= 2 && disc < sumRem,
+      hasBundle: false,
       bundleTitle: own.length ? 'Unlock the remaining ' + plural(rem.length, unit) : (ti.kind === 'series' ? 'Whole season' : 'Full course') + ' · ' + plural(ti.chapters.length, unit),
       bundleSub: 'Get all ' + rem.length + ' for ₹' + disc + ' instead of ₹' + sumRem + '. You save ₹' + (sumRem - disc) + '.', bundleBtn: '₹' + disc,
       buyBundle: () => this.openPay(ti.id, rem, true, disc),
-      chHead: plural(ti.chapters.length, unit).replace(/^\d+ /, '') .replace(/^./, (c) => c.toUpperCase()) + ' · ' + own.length + ' of ' + ti.chapters.length + ' yours',
-      rows, hasSel: sel.length > 0, selLabel: plural(sel.length, unit) + (coversAll && selTotal < selSum ? ' · bundle price' : ''), selTotal: inr(selTotal),
+      chHead: plural(ti.chapters.length, unit),
+      rows, hasSel: rem.length > 0, selLabel: 'Full ' + KINDW(ti) + ' · ' + plural(ti.chapters.length, unit), selTotal: '9', selMrp: String(mrp),
       clearSel: () => this.setState({ sel: [] }),
-      unlockSel: () => this.openPay(ti.id, sel, coversAll && disc < selSum, selTotal),
-      showNudge: nudge, nudgeText: 'Get all ' + rem.length + ' remaining for ₹' + disc + ' instead of ₹' + selSum + '.', nudgeGo: () => this.openPay(ti.id, rem, true, disc),
+      unlockSel: () => this.openPay(ti.id, rem, true, PRICE),
+      showNudge: nudge, nudgeText: 'Get all ' + rem.length + ' remaining for ₹' + disc + ' instead of ₹' + selSum + '.', nudgeGo: () => {},
       // player
       pt: { name: pt.name, g1: pt.g[0], g2: pt.g[1], mark: pt.mark, unit: pu },
       plTime: mmss((pl.t / PL_DUR) * psecs) + ' / ' + mmss(psecs), plPct: (pl.t / PL_DUR) * 100 + '%', plShowPlay: !pl.on && !pl.ended, plEnded: pl.ended, plAria: pl.on ? 'Pause' : 'Play',
       plToggle: () => { const c = this.state; if (!c.pl) return; this.setState({ pl: c.pl.ended ? { tid: c.pl.tid, idx: c.pl.idx, t: 0, on: true, ended: false } : Object.assign({}, c.pl, { on: !c.pl.on }) }); },
       plTitle: (pl.idx + 1) + '. ' + pch[0], plSub: pu.charAt(0).toUpperCase() + pu.slice(1) + ' ' + (pl.idx + 1) + ' of ' + pt.chapters.length + ' · ' + pch[1] + ' min',
       endTitle: pl.ended ? (hasNext ? (nextOk ? 'Next ' + pu + ' is ready' : pu === 'episode' ? 'Want to know what happens next?' : 'Ready for the next chapter?') : pu === 'episode' ? 'That is a wrap' : 'Course complete') : '',
-      endSub: hasNext ? (nextOk ? 'Tap play next below.' : 'Unlock the next ' + pu + ' below to keep watching.') : 'You have reached the last ' + pu + '.',
-      nextKicker: hasNext ? (nextOk ? 'Up next' : 'Up next · ₹' + nextPrice) : 'The end', nextTitle: hasNext ? (ni + 1) + '. ' + pt.chapters[ni][0] : pt.name,
-      nextBtn: hasNext ? (nextOk ? 'Play next' : 'Unlock ₹' + nextPrice + ' and play') : 'Go to my library',
+      endSub: hasNext ? (nextOk ? 'Tap play next below.' : 'Unlock the full ' + KINDW(pt) + ' for ₹9 to keep watching.') : 'You have reached the last ' + pu + '.',
+      nextKicker: hasNext ? (nextOk ? 'Up next' : 'Up next · locked') : 'The end', nextTitle: hasNext ? (ni + 1) + '. ' + pt.chapters[ni][0] : pt.name,
+      nextBtn: hasNext ? (nextOk ? 'Play next' : 'Unlock all for ₹9') : 'Go to my library',
       nextBd: hasNext && !nextOk ? 'var(--fam-orange-cta)' : 'var(--surf-stroke)', nextBg: hasNext && !nextOk ? 'rgba(255,173,0,.1)' : 'var(--surf-card)',
-      nextAction: () => { const c = this.state, p = c.pl; if (!p) return; const t = T(p.tid), n2 = p.idx + 1; if (n2 >= t.chapters.length) { this.setState({ screen: 'library' }); return; } if (canWatch(c, t, n2)) this.watch(p.tid, n2); else this.openPay(p.tid, [n2], false, chPrice(c, t, n2)); },
+      nextAction: () => { const c = this.state, p = c.pl; if (!p) return; const t = T(p.tid), n2 = p.idx + 1; if (n2 >= t.chapters.length) { this.setState({ screen: 'library' }); return; } if (canWatch(c, t, n2)) this.watch(p.tid, n2); else this.openPay(p.tid, remaining(c, t), true, PRICE); },
       playerBack: () => { const c = this.state; this.setState({ screen: 'title', tid: c.pl ? c.pl.tid : c.tid, sel: [], pv: { t: 0, on: false, ended: false }, pl: c.pl ? Object.assign({}, c.pl, { on: false }) : null }); },
       openCourse: () => { const c = this.state; this.setState({ screen: 'title', tid: c.pl ? c.pl.tid : c.tid, sel: [], pv: { t: 0, on: false, ended: false }, pl: c.pl ? Object.assign({}, c.pl, { on: false }) : null }); },
       // unlocked
-      doneTitle: un ? (un.idxs.length === 1 ? unU.charAt(0).toUpperCase() + unU.slice(1) + ' ' + (un.idxs[0] + 1) + ' unlocked' : un.idxs.length + ' ' + unU + 's unlocked') : '', doneSub: 'Yours for good. No expiry, no renewal.', doneBackLabel: unT.kind === 'series' ? 'Back to the series' : 'Back to the course',
-      dn: un ? { name: unT.name, items: un.idxs.slice(0, 3).map((i) => unT.chapters[i][0]).concat(un.idxs.length > 3 ? ['and ' + (un.idxs.length - 3) + ' more'] : []), paid: inr(un.paid), hint: unRem ? plural(unRem, unU) + ' still locked. Unlock them any time.' : 'You now have the full ' + (unT.kind === 'series' ? 'series.' : 'course.') } : { name: '', items: [], paid: '', hint: '' },
+      doneTitle: un ? 'Full ' + KINDW(unT) + ' unlocked' : '', doneSub: 'Yours for good. No expiry, no renewal.', doneBackLabel: unT.kind === 'series' ? 'Back to the series' : 'Back to the course',
+      dn: un ? { name: unT.name, items: ['All ' + unT.chapters.length + ' ' + unU + 's', 'Watch any time, no expiry'], paid: inr(un.paid), hint: unRem ? plural(unRem, unU) + ' still locked. Unlock them any time.' : 'You now have the full ' + (unT.kind === 'series' ? 'series.' : 'course.') } : { name: '', items: [], paid: '', hint: '' },
       doneBtn: un ? 'Watch ' + unU + ' ' + (un.idxs[0] + 1) : '', doneWatch: () => { const c = this.state; if (c.unlocked) this.watch(c.unlocked.tid, c.unlocked.idxs[0]); },
       doneBack: () => { const c = this.state; this.setState({ screen: 'title', tid: c.unlocked ? c.unlocked.tid : c.tid, sel: [], pv: { t: 0, on: false, ended: false } }); },
       // library
-      libRows, libEmpty: libRows.length === 0, libHasItems: libRows.length > 0, libUnlocked: plural(totalParts, 'part'), libSpent: inr(s.spent),
+      libRows, libEmpty: libRows.length === 0, libHasItems: libRows.length > 0, libUnlocked: plural(Object.keys(s.owned).filter((id) => (s.owned[id] || []).length).length, 'title'), libSpent: inr(s.spent),
       // pay sheet
       showSheet: s.sheet === 'pay' && !!buy, closeSheet: () => this.setState({ sheet: null, pay: 'idle' }),
-      payTitle: buy ? 'Unlock ' + plural(buy.idxs.length, bu) : '', payFor: bt.name, payItems, paySaving: !!buy && buy.bundle && bsum > buy.price, paySavingAmt: inr(bsum - (buy ? buy.price : 0)),
+      payTitle: buy ? 'Unlock the full ' + KINDW(bt) : '', payFor: bt.name, payItems, paySaving: !!buy, paySavingAmt: MRPOF(bt) - PRICE,
       coinRow: coinMax > 0, coinMax, coinsOn: s.useCoins, coinBd: s.useCoins ? '#181818' : '#C9C9C9', coinFill: s.useCoins ? '#181818' : 'transparent', toggleCoins: () => this.setState({ useCoins: !this.state.useCoins }),
       payTotal: inr(payTotal), payFailed: s.pay === 'failed', payBusy: s.pay === 'processing', payOp: s.pay === 'processing' ? 0.6 : 1, payBtn: s.pay === 'processing' ? 'Paying…' : s.pay === 'failed' ? 'Try again' : 'Pay ₹' + inr(payTotal),
       payNow: () => {
@@ -660,7 +661,7 @@ class Component extends DCLogic {
         }, 1500);
       },
       // panel
-      groups: [seg('pay', 'Payment', [['success', 'Succeeds'], ['fail', 'Fails']]), seg('user', 'User', [['new', 'New user'], ['returning', 'Returning user']]), seg('free', 'First chapter free', [['on', 'On'], ['off', 'Off']]), seg('nudge', 'Bundle nudge', [['on', 'On'], ['off', 'Off']])],
+      groups: [seg('pay', 'Payment', [['success', 'Succeeds'], ['fail', 'Fails']]), seg('user', 'User', [['new', 'New user'], ['returning', 'Returning user']]), seg('free', 'First chapter free', [['on', 'On'], ['off', 'Off']])],
       jumpEnd: () => { const c = this.state; if (c.screen === 'player' && c.pl && !c.pl.ended) this.finishChapter(); else if (c.screen === 'title') this.setState({ pv: { t: PV_DUR, on: false, ended: true } }); },
       replayOb: () => this.setState({ screen: 'ob', ob: 0, sheet: null }),
       reset: () => { this.clearTimers(); this.setState(this.profile(this.state.settings.user, {})); }
