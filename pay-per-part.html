@@ -1,0 +1,732 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pay per part</title>
+<style>/* ============================================================
+   FamApp — Colors & Type Tokens
+   ============================================================
+   Pulled from the "Payment flow" Figma file + payment_compose
+   Flutter source (kryptonite/base/theme/fam_colors,fam_fonts).
+   Use the css vars in your styles; never hard-code brand hex.
+============================================================ */
+
+/* ---------- Fonts ----------
+   Metropolis = the UI workhorse (titles, body, buttons, amounts)
+   Bricolage Grotesque = display + monospace-ish numeric accents
+   Basis Grotesque Arabic Pro = used in Audit / older flows (small text)
+   We ship Bricolage from Google Fonts; the others (Metropolis,
+   Basis Grotesque, Aeonik) are commercial — substitute notes in README.
+---------------------------------------------------------------- */
+@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap");
+
+:root {
+  /* ============ Brand ============ */
+  --fam-orange:       #FFAD00;   /* FamX wallet primary (the bird mark) */
+  --fam-orange-cta:   #FAA629;   /* Pay button / active CTA */
+  --fam-orange-soft:  #FFC979;   /* Top stop of amount gradient */
+  --fam-orange-deep:  #BD8500;   /* Glow shadow ring on amount */
+  --fam-amber-tint:   rgba(255, 215, 136, 0.09);
+  --fam-amount-grad:  linear-gradient(180deg, #FFC979 0%, #FAA629 100%);
+
+  /* ============ Surface — DARK is the default canvas ============ */
+  --surf-canvas:      #1C191D;   /* App background (radial-gradient base) */
+  --surf-canvas-2:    #3A383A;   /* Radial gradient highlight */
+  --surf-bottom:      #121212;   /* Bottom sheet / footer panel */
+  --surf-card:        #1F1F1F;   /* Mode card top stop */
+  --surf-card-2:      #0A0A0A;   /* Mode card bottom stop / keyboard */
+  --surf-elevated:    #272727;   /* Pressed / next layer up */
+  --surf-key:         #101010;   /* Number-pad key fill */
+  --surf-divider:     rgba(255,255,255,0.08);
+  --surf-stroke:      rgba(255,255,255,0.10);
+  --surf-overlay:     rgba(20,20,20,0.80);    /* Bottom sheet dim */
+
+  /* Light surface (sheet content / contrast cards) */
+  --surf-sheet:       #F5F5F5;
+  --surf-sheet-2:     #E8E8E8;
+  --surf-sheet-stroke: #FFFFFF;
+
+  /* ============ Foreground (on dark) ============ */
+  --fg-1:             #FFFFFF;   /* Primary text */
+  --fg-1-90:          rgba(255,255,255,0.90);  /* default body opacity */
+  --fg-2:             #F5F5F5;   /* Names / payee titles */
+  --fg-muted:         #666666;   /* Subtitles, hints */
+  --fg-dim:           rgba(255,255,255,0.55);
+  --fg-faint:         rgba(255,255,255,0.25);
+
+  /* Foreground (on light sheet) */
+  --fg-dark:          #181818;
+  --fg-dark-2:        #1B1B1B;
+  --fg-dark-muted:    #666666;
+
+  /* ============ Semantic ============ */
+  --green:            #0CAE45;   /* Success / verified */
+  --green-soft:       #6FCA8E;   /* Success label text */
+  --green-tint:       #0E2516;   /* "Merchant" pill bg */
+  --red:              #E5484D;   /* Errors / wrong PIN */
+  --red-tint:         #400808;   /* Error card bg */
+  --blue:             #004C8F;   /* Used by some bank gradients */
+  --purple:           #694799;   /* Cover accent disc */
+
+  /* ============ Radii ============ */
+  --r-xs:   8px;
+  --r-sm:   12px;
+  --r-md:   16px;
+  --r-lg:   24px;
+  --r-xl:   42px;
+  --r-pill: 999px;
+
+  /* ============ Spacing (4-pt grid) ============ */
+  --sp-1:  4px;
+  --sp-2:  8px;
+  --sp-3:  12px;
+  --sp-4:  16px;
+  --sp-5:  20px;
+  --sp-6:  24px;
+  --sp-7:  28px;
+  --sp-8:  32px;
+
+  /* ============ Shadow / elevation ============ */
+  --shadow-key:      0 0 0 1px rgba(255,255,255,0.04) inset,
+                     0 2px 8px rgba(0,0,0,0.35);
+  --shadow-card:     0 4px 24px rgba(0,0,0,0.35);
+  --shadow-pop:     0 8px 38px rgba(0,0,0,0.55);
+  --shadow-cta:      0 1px 0 rgba(255,255,255,0.25) inset,
+                     0 12px 32px rgba(250,166,41,0.25);
+  --shadow-amount:   3px 3px 0 rgba(0,0,0,0.85); /* hard-drop on amount glyph */
+
+  /* ============ Type families ============ */
+  --font-display: "Bricolage Grotesque", "DM Sans", system-ui, sans-serif;
+  --font-ui:      "Manrope", "Bricolage Grotesque", system-ui, sans-serif;
+  --font-mono-ish:"Bricolage Grotesque", ui-monospace, monospace;
+
+  /* ============ Type ramp ============
+     The app is information-dense and money-first. The amount
+     blowout (48–80px) is the headline; everything else stays
+     compact (12–20px) so chrome doesn't compete with the rupee.
+  */
+  --t-amount:    800 48px/1.0  var(--font-display); /* "₹1,299" hero (Bricolage Grotesque, opsz 96) */
+  --t-display:   700 32px/1.05 var(--font-ui);   /* Section headers */
+  --t-h1:        700 24px/1.25 var(--font-ui);   /* Bottom-sheet titles */
+  --t-h2:        700 20px/1.3  var(--font-ui);   /* Payee name */
+  --t-h3:        700 16px/1.3  var(--font-ui);   /* CTA / card title */
+  --t-body:      500 14px/1.45 var(--font-ui);   /* Default body */
+  --t-body-bold: 700 14px/1.45 var(--font-ui);   /* Emphasis */
+  --t-sub:       500 12px/1.4  var(--font-ui);   /* Subtitles, meta */
+  --t-caption:   500 11px/1.3  var(--font-ui);
+  --t-numeric:   700 12px/1.5  var(--font-mono-ish);  /* Phone / acct masks */
+
+  --tl-tight:    -0.04em;   /* Default for Metropolis-y text */
+  --tl-display:  -0.05em;   /* Bigger heads pull tighter */
+  --tl-loose:     0.00em;
+}
+
+/* ---------- Semantic tags ---------- */
+.fam-amount {
+  font: 800 48px/1 var(--font-display);
+  font-variation-settings: "opsz" 96;
+  letter-spacing: var(--tl-display);
+  color: var(--fg-1);
+  text-shadow: var(--shadow-amount);
+}
+.fam-h1 { font: var(--t-h1); letter-spacing: var(--tl-tight); color: var(--fg-1); }
+.fam-h2 { font: var(--t-h2); letter-spacing: var(--tl-tight); color: var(--fg-2); }
+.fam-h3 { font: var(--t-h3); letter-spacing: var(--tl-tight); color: var(--fg-1); }
+.fam-body { font: var(--t-body); letter-spacing: var(--tl-tight); color: var(--fg-1-90); }
+.fam-sub  { font: var(--t-sub);  letter-spacing: var(--tl-tight); color: var(--fg-muted); }
+.fam-cap  { font: var(--t-caption); letter-spacing: var(--tl-tight); color: var(--fg-dim); }
+
+/* ---------- Common page reset for prototypes ---------- */
+.fam-dark-canvas {
+  background:
+    radial-gradient(60% 60% at 50% 35%,
+      var(--surf-canvas-2) 0%, var(--surf-canvas) 60%);
+  color: var(--fg-1);
+  font-family: var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+}
+</style>
+
+<style>
+body{margin:0;background:#E9E7E3}
+button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:active{transform:scale(.97);opacity:.85}
+input{font-family:inherit}
+.noscroll::-webkit-scrollbar{display:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes slideUp{from{transform:translateY(60px);opacity:0}to{transform:none;opacity:1}}
+</style>
+
+<style>body{display:flex;justify-content:center;min-height:100vh}#root{flex:none}body:not(.showpanel) .ctl{display:none!important}body:not(.showpanel) #root>div{width:430px!important;padding-left:20px!important;padding-right:20px!important}</style>
+</head>
+<body>
+<div id="root"></div>
+<template id="tpl">
+
+<div style="width:850px;height:924px;box-sizing:border-box;padding:40px;display:flex;gap:40px;align-items:flex-start;background:#E9E7E3;font-family:'Manrope',system-ui,sans-serif">
+
+<div class="fam-dark-canvas" style="width:390px;height:844px;flex:none;position:relative;border-radius:44px;overflow:hidden;box-shadow:0 0 0 10px #1a1a1a,0 20px 50px rgba(0,0,0,.25)">
+
+<!-- ONBOARDING -->
+<sc-if value="{{showOb}}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;padding:20px 24px 28px;display:flex;flex-direction:column;gap:24px">
+<div style="display:flex;justify-content:flex-end"><button onClick="{{obSkip}}" style="height:44px;padding:0 12px;border:0;background:transparent;color:var(--fg-dim);font:700 14px/1 var(--font-ui);letter-spacing:-0.04em">Skip</button></div>
+<div style="flex:1;display:flex;align-items:center;justify-content:center">
+<sc-if value="{{ob1}}" hint-placeholder-val="{{ true }}">
+<div style="width:300px;display:flex;flex-direction:column;align-items:center;gap:18px">
+<div style="position:relative;width:300px;height:262px">
+<sc-for list="{{obFan}}" as="f" hint-placeholder-count="5">
+<div style="position:absolute;left:30px;top:22px;width:200px;height:236px;border-radius:22px;overflow:hidden;background:linear-gradient(160deg,{{f.g1}},{{f.g2}});box-shadow:3px 3px 0 rgba(0,0,0,.55);transform:{{f.xf}};opacity:{{f.op}};z-index:{{f.z}};transition:transform .7s cubic-bezier(.3,1.1,.4,1),opacity .6s">
+<span style="position:absolute;right:10px;bottom:34px;font:800 150px/1 var(--font-display);opacity:.2;letter-spacing:-0.05em">{{f.mark}}</span>
+<span style="position:absolute;left:12px;top:12px;padding:5px 10px;border-radius:999px;background:rgba(0,0,0,.5);font:700 11px/1 var(--font-ui)">{{f.kind}}</span>
+<span style="position:absolute;left:14px;right:14px;bottom:14px;display:flex;flex-direction:column;gap:4px"><span style="font:700 16px/1.2 var(--font-ui);letter-spacing:-0.04em">{{f.name}}</span><span style="font:600 12px/1.3 var(--font-ui);opacity:.85">{{f.line}}</span></span>
+</div>
+</sc-for>
+</div>
+<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center"><sc-for list="{{obKinds}}" as="k" hint-placeholder-count="4"><span style="padding:6px 12px;border-radius:999px;border:1px solid {{k.bd}};background:{{k.bg}};color:{{k.fg}};font:700 12px/1 var(--font-ui);transition:all .4s">{{k.label}}</span></sc-for></div>
+</div>
+</sc-if>
+<sc-if value="{{ob2}}" hint-placeholder-val="{{ false }}">
+<div style="width:300px;display:flex;flex-direction:column;gap:12px">
+<div style="width:300px;height:180px;border-radius:20px;overflow:hidden;position:relative;background:linear-gradient(160deg,{{obPv.g1}},{{obPv.g2}});box-shadow:3px 3px 0 rgba(0,0,0,.6)">
+<span style="position:absolute;right:18px;bottom:2px;font:800 120px/1 var(--font-display);opacity:.22">{{obPv.mark}}</span>
+<span style="position:absolute;left:12px;top:12px;padding:5px 10px;border-radius:999px;background:rgba(0,0,0,.5);font:700 11px/1 var(--font-ui)">Free preview</span>
+<span style="position:absolute;left:50%;top:44%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:26px;background:rgba(255,255,255,.92);color:#101010;display:grid;place-items:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>
+<span style="position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-direction:column;gap:6px"><span style="font:700 12px/1.2 var(--font-ui)">{{obPv.name}}</span><span style="display:block;height:4px;border-radius:2px;background:rgba(255,255,255,.25)"><span style="display:block;width:{{obPv.pct}};height:100%;border-radius:2px;background:var(--fam-orange-cta);transition:width 1s linear"></span></span></span>
+</div>
+<div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:16px;border:1px solid var(--surf-stroke);background:var(--surf-card)"><span style="font:600 13px/1.3 var(--font-ui)">{{obPv.part}}</span><span style="padding:4px 12px;border-radius:999px;background:var(--green-tint);color:var(--green-soft);font:700 12px/1.4 var(--font-ui)">Free</span></div>
+</div>
+</sc-if>
+<sc-if value="{{ob3}}" hint-placeholder-val="{{ false }}">
+<div style="width:300px;border-radius:24px;border:1px solid var(--surf-stroke);background:linear-gradient(#1F1F1F,#0A0A0A);padding:20px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;justify-content:space-between;align-items:center"><span style="font:700 15px/1.3 var(--font-ui)">Hostel Diaries</span><span style="padding:4px 12px;border-radius:999px;background:var(--green-tint);color:var(--green-soft);font:700 12px/1.4 var(--font-ui)">{{obOwn}} of 10 yours</span></div>
+<div style="display:flex;gap:6px"><sc-for list="{{obBars}}" as="b" hint-placeholder-count="10"><span style="flex:1;height:6px;border-radius:3px;background:{{b.bg}};transition:background .4s"></span></sc-for></div>
+<div style="font:600 13px/1.4 var(--font-ui)">{{obOwnLine}}</div>
+<div style="font:500 13px/1.4 var(--font-ui);color:var(--fg-dim)">No expiry. Watch again whenever you like.</div>
+</div>
+</sc-if>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px;text-align:center">
+<h1 style="margin:0;font:700 28px/1.15 var(--font-ui);letter-spacing:-0.05em">{{obTitle}}</h1>
+<div style="font:500 15px/1.45 var(--font-ui);letter-spacing:-0.03em;color:var(--fg-dim)">{{obSub}}</div>
+</div>
+<div style="display:flex;justify-content:center;gap:6px"><sc-for list="{{obDots}}" as="d" hint-placeholder-count="3"><span style="width:{{d.w}};height:6px;border-radius:3px;background:{{d.c}}"></span></sc-for></div>
+<button onClick="{{obNext}}" style="height:52px;border:0;border-radius:50px;background:var(--fam-orange-cta);color:#101010;font:700 16px/1 var(--font-ui);letter-spacing:-0.04em;box-shadow:var(--shadow-cta)">{{obCta}}</button>
+</div>
+</sc-if>
+
+<!-- HOME / CATALOGUE -->
+<sc-if value="{{showHome}}" hint-placeholder-val="{{ true }}">
+<div class="noscroll" style="position:absolute;inset:0;overflow-y:auto;padding:28px 20px 32px;display:flex;flex-direction:column;gap:18px">
+<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
+<div>
+<h1 style="margin:0;font:700 28px/1.1 var(--font-ui);letter-spacing:-0.05em">Watch and learn</h1>
+<div style="margin-top:6px;font:500 13px/1.4 var(--font-ui);letter-spacing:-0.03em;color:var(--fg-dim)">Mini series, courses and more. Pay only for the part you want.</div>
+</div>
+<button onClick="{{goLibrary}}" style="height:44px;flex:none;padding:0 14px;border-radius:22px;border:1px solid var(--surf-stroke);background:transparent;color:var(--fg-1);font:700 13px/1 var(--font-ui)">My library {{libCount}}</button>
+</div>
+<div style="position:relative">
+<label for="q" style="position:absolute;left:-9999px">Search</label>
+<input id="q" type="text" placeholder="Search series, courses, creators" value="{{q}}" onInput="{{search}}" onChange="{{search}}" style="width:100%;box-sizing:border-box;height:48px;border-radius:24px;border:1px solid var(--surf-stroke);background:var(--surf-card);color:var(--fg-1);padding:0 18px;font:500 14px/1 var(--font-ui);outline:none">
+</div>
+<div class="noscroll" style="display:flex;gap:8px;overflow-x:auto;margin:0 -20px;padding:0 20px"><sc-for list="{{cats}}" as="c" hint-placeholder-count="5"><button onClick="{{c.pick}}" aria-pressed="{{c.on}}" style="flex:none;height:40px;padding:0 16px;border-radius:20px;border:1px solid {{c.bd}};background:{{c.bg}};color:{{c.fg}};font:700 13px/1 var(--font-ui)">{{c.label}}</button></sc-for></div>
+<sc-if value="{{hasCont}}" hint-placeholder-val="{{ false }}">
+<button onClick="{{cont.tap}}" style="text-align:left;display:flex;gap:12px;align-items:center;padding:12px;border-radius:20px;border:1px solid var(--fam-orange-cta);background:rgba(255,173,0,.1);color:var(--fg-1)">
+<span style="width:48px;height:48px;flex:none;border-radius:14px;background:linear-gradient(160deg,{{cont.g1}},{{cont.g2}});display:grid;place-items:center;color:#101010"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="color:#fff"><path d="M8 5v14l11-7z"/></svg></span>
+<span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px"><span style="font:700 12px/1.3 var(--font-ui);color:var(--fam-orange-soft)">Continue watching</span><span style="font:700 14px/1.3 var(--font-ui);letter-spacing:-0.03em">{{cont.name}}</span><span style="font:500 12px/1.3 var(--font-ui);color:var(--fg-dim)">{{cont.sub}}</span></span>
+</button>
+</sc-if>
+<sc-if value="{{heroOn}}" hint-placeholder-val="{{ true }}">
+<button onClick="{{hero.open}}" style="position:relative;text-align:left;display:block;width:100%;height:170px;padding:0;border:0;border-radius:22px;overflow:hidden;background:linear-gradient(160deg,{{hero.g1}},{{hero.g2}});color:#fff;flex:none">
+<span style="position:absolute;right:14px;bottom:-14px;font:800 150px/1 var(--font-display);opacity:.22">{{hero.mark}}</span>
+<span style="position:absolute;left:14px;top:14px;padding:5px 10px;border-radius:999px;background:rgba(0,0,0,.5);font:700 11px/1 var(--font-ui)">TRENDING MINI SERIES</span>
+<span style="position:absolute;left:14px;right:14px;bottom:14px;display:flex;align-items:flex-end;justify-content:space-between;gap:10px"><span style="display:flex;flex-direction:column;gap:4px"><span style="font:700 20px/1.2 var(--font-ui);letter-spacing:-0.05em">{{hero.name}}</span><span style="font:600 12px/1.3 var(--font-ui);opacity:.85">{{hero.sub}}</span></span><span style="flex:none;height:40px;padding:0 16px;border-radius:20px;background:var(--fam-orange-cta);color:#101010;font:700 13px/40px var(--font-ui)">Watch free</span></span>
+</button>
+</sc-if>
+<div style="display:flex;flex-direction:column;gap:12px">
+<sc-for list="{{list}}" as="t" hint-placeholder-count="4">
+<button onClick="{{t.open}}" style="text-align:left;display:flex;gap:14px;align-items:stretch;padding:10px;border-radius:22px;border:1px solid var(--surf-stroke);background:var(--surf-card);color:var(--fg-1)">
+<span style="position:relative;width:88px;height:118px;flex:none;border-radius:16px;overflow:hidden;background:linear-gradient(160deg,{{t.g1}},{{t.g2}})"><span style="position:absolute;left:8px;bottom:-6px;font:800 64px/1 var(--font-display);opacity:.3;color:#fff">{{t.mark}}</span><span style="position:absolute;left:8px;top:8px;padding:3px 7px;border-radius:999px;background:rgba(0,0,0,.5);font:700 9px/1 var(--font-ui);color:#fff">{{t.kindLabel}}</span></span>
+<span style="flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:5px">
+<span style="font:700 15px/1.25 var(--font-ui);letter-spacing:-0.04em">{{t.name}}</span>
+<span style="font:500 12px/1.3 var(--font-ui);color:var(--fg-dim)">{{t.creator}}</span>
+<span style="font:600 12px/1.3 var(--font-ui)">{{t.meta}}</span>
+<span style="align-self:flex-start;padding:4px 10px;border-radius:999px;background:var(--green-tint);color:var(--green-soft);font:700 11px/1.3 var(--font-ui)">{{t.pill}}</span>
+</span>
+</button>
+</sc-for>
+<sc-if value="{{listEmpty}}" hint-placeholder-val="{{ false }}"><div style="padding:24px 0;text-align:center;font:500 14px/1.4 var(--font-ui);color:var(--fg-dim)">Nothing matches that. Try another word or category.</div></sc-if>
+</div>
+</div>
+</sc-if>
+
+<!-- TITLE PAGE -->
+<sc-if value="{{showTitle}}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;display:flex;flex-direction:column">
+<div class="noscroll" style="flex:1;min-height:0;overflow-y:auto;padding:20px 20px 24px;display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;align-items:center;justify-content:space-between">
+<button onClick="{{goHome}}" aria-label="Back to catalogue" style="width:44px;height:44px;border-radius:22px;border:1px solid var(--surf-stroke);background:transparent;color:var(--fg-1);display:flex;align-items:center;justify-content:center"><svg width="18" height="14" viewBox="0 0 18 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 1L1 7l6 6"/><path d="M1 7h16"/></svg></button>
+<span style="font:700 12px/1 var(--font-ui);color:var(--fg-dim)">{{tp.kindLabel}}</span>
+</div>
+<button onClick="{{pvToggle}}" aria-label="{{pvAria}}" style="position:relative;display:block;width:100%;height:196px;padding:0;border:0;border-radius:20px;overflow:hidden;background:linear-gradient(160deg,{{tp.g1}},{{tp.g2}});color:#fff;text-align:left;flex:none">
+<span style="position:absolute;right:18px;bottom:6px;font:800 120px/1 var(--font-display);opacity:.22;letter-spacing:-0.05em">{{tp.mark}}</span>
+<span style="position:absolute;left:12px;top:12px;padding:5px 10px;border-radius:999px;background:rgba(0,0,0,.5);font:700 11px/1 var(--font-ui)">{{pvLabel}}</span>
+<sc-if value="{{pvShowPlay}}" hint-placeholder-val="{{ false }}"><span style="position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:28px;background:rgba(255,255,255,.92);color:#101010;display:grid;place-items:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span></sc-if>
+<span style="position:absolute;left:12px;right:12px;bottom:10px;display:flex;flex-direction:column;gap:6px"><span style="font:700 11px/1 var(--font-ui);opacity:.9">{{pvTime}}</span><span style="display:block;height:4px;border-radius:2px;background:rgba(255,255,255,.25)"><span style="display:block;width:{{pvPct}};height:100%;border-radius:2px;background:var(--fam-orange-cta)"></span></span></span>
+<sc-if value="{{pvEnded}}" hint-placeholder-val="{{ false }}"><span style="position:absolute;inset:0;background:rgba(0,0,0,.66);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:0 24px"><span style="font:700 16px/1.3 var(--font-ui);letter-spacing:-0.03em">That was the free preview</span><span style="font:500 13px/1.4 var(--font-ui);color:rgba(255,255,255,.8)">Liked it? Unlock a {{tp.unit}} below. Tap to replay.</span></span></sc-if>
+</button>
+<div style="display:flex;flex-direction:column;gap:6px">
+<h1 style="margin:0;font:700 24px/1.2 var(--font-ui);letter-spacing:-0.05em">{{tp.name}}</h1>
+<div style="display:flex;align-items:center;gap:10px"><span style="width:32px;height:32px;flex:none;border-radius:16px;background:var(--fam-orange-cta);color:#101010;display:grid;place-items:center;font:800 14px/1 var(--font-ui)">{{tp.init}}</span><span style="display:flex;flex-direction:column;gap:2px"><span style="font:700 13px/1.2 var(--font-ui)">{{tp.creator}}</span><span style="font:500 12px/1.2 var(--font-ui);color:var(--fg-dim)">{{tp.bio}}</span></span></div>
+<div style="font:600 12px/1.3 var(--font-ui);color:var(--fg-dim)">{{tp.stats}}</div>
+<div style="font:500 14px/1.5 var(--font-ui);color:var(--fg-1);opacity:.85">{{tp.about}}</div>
+</div>
+<sc-if value="{{hasBundle}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;align-items:center;gap:12px;padding:14px;border-radius:20px;border:1px solid var(--surf-stroke);background:linear-gradient(#1F1F1F,#0A0A0A)">
+<div style="flex:1;display:flex;flex-direction:column;gap:3px"><span style="font:700 14px/1.3 var(--font-ui);letter-spacing:-0.03em">{{bundleTitle}}</span><span style="font:500 12px/1.4 var(--font-ui);color:var(--fg-dim)">{{bundleSub}}</span></div>
+<button onClick="{{buyBundle}}" style="height:44px;padding:0 16px;border:0;border-radius:22px;background:var(--fg-2);color:#101010;font:700 14px/1 var(--font-ui);flex:none">{{bundleBtn}}</button>
+</div>
+</sc-if>
+<div style="display:flex;flex-direction:column;gap:2px"><h2 style="margin:0;font:700 18px/1.3 var(--font-ui);letter-spacing:-0.04em">{{chHead}}</h2><span style="font:500 12px/1.4 var(--font-ui);color:var(--fg-dim)">Tap the {{tp.unit}}s you want. What you unlock is yours for good.</span></div>
+<div style="display:flex;flex-direction:column;gap:8px">
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="6">
+<button onClick="{{r.tap}}" aria-pressed="{{r.picked}}" style="text-align:left;display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 14px;border-radius:18px;border:{{r.bw}} solid {{r.bd}};background:{{r.bg}};color:var(--fg-1)">
+<span style="width:36px;height:36px;flex:none;border-radius:18px;display:grid;place-items:center;background:{{r.ctlBg}};color:{{r.ctlFg}};border:1.5px solid {{r.ctlBd}}">
+<sc-if value="{{r.canWatch}}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></sc-if>
+<sc-if value="{{r.isLocked}}" hint-placeholder-val="{{ false }}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg></sc-if>
+<sc-if value="{{r.picked}}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l4.5 4.5L19 7"/></svg></sc-if>
+</span>
+<span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px"><span style="font:700 14px/1.3 var(--font-ui);letter-spacing:-0.03em">{{r.n}}. {{r.title}}</span><span style="font:500 12px/1.3 var(--font-ui);color:var(--fg-dim)">{{r.meta}}</span></span>
+<span style="flex:none;padding:6px 12px;border-radius:999px;background:{{r.chipBg}};color:{{r.chipFg}};font:700 13px/1 var(--font-ui)">{{r.chip}}</span>
+</button>
+</sc-for>
+</div>
+</div>
+<sc-if value="{{hasSel}}" hint-placeholder-val="{{ false }}">
+<div style="flex:none;border-top:1px solid var(--surf-stroke);background:var(--surf-bottom);padding:12px 20px 22px;display:flex;flex-direction:column;gap:10px">
+<sc-if value="{{showNudge}}" hint-placeholder-val="{{ false }}"><div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:rgba(255,173,0,.14);border:1px solid var(--fam-orange-cta)"><span style="flex:1;font:600 12px/1.4 var(--font-ui)">{{nudgeText}}</span><button onClick="{{nudgeGo}}" style="height:40px;padding:0 14px;border:0;border-radius:20px;background:var(--fam-orange-cta);color:#101010;font:700 13px/1 var(--font-ui);flex:none">Unlock all</button></div></sc-if>
+<div style="display:flex;align-items:center;gap:12px">
+<div style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font:600 12px/1.3 var(--font-ui);color:var(--fg-dim)">{{selLabel}}</span><span style="font:800 24px/1 var(--font-display);letter-spacing:-0.04em">₹{{selTotal}}</span></div>
+<button onClick="{{clearSel}}" style="height:48px;padding:0 14px;border-radius:24px;border:1px solid var(--surf-stroke);background:transparent;color:var(--fg-1);font:700 13px/1 var(--font-ui)">Clear</button>
+<button onClick="{{unlockSel}}" style="height:52px;padding:0 26px;border:0;border-radius:26px;background:var(--fam-orange-cta);color:#101010;font:700 16px/1 var(--font-ui);letter-spacing:-0.04em;box-shadow:var(--shadow-cta)">Unlock</button>
+</div>
+</div>
+</sc-if>
+</div>
+</sc-if>
+
+<!-- PLAYER -->
+<sc-if value="{{showPlayer}}" hint-placeholder-val="{{ false }}">
+<div class="noscroll" style="position:absolute;inset:0;overflow-y:auto;padding:20px 20px 28px;display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;align-items:center;gap:12px">
+<button onClick="{{playerBack}}" aria-label="Back" style="width:44px;height:44px;border-radius:22px;border:1px solid var(--surf-stroke);background:transparent;color:var(--fg-1);display:flex;align-items:center;justify-content:center"><svg width="18" height="14" viewBox="0 0 18 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 1L1 7l6 6"/><path d="M1 7h16"/></svg></button>
+<span style="flex:1;min-width:0;font:700 14px/1.3 var(--font-ui);letter-spacing:-0.03em;color:var(--fg-dim)">{{pt.name}}</span>
+</div>
+<button onClick="{{plToggle}}" aria-label="{{plAria}}" style="position:relative;display:block;width:100%;height:210px;padding:0;border:0;border-radius:20px;overflow:hidden;background:linear-gradient(160deg,{{pt.g1}},{{pt.g2}});color:#fff;text-align:left;flex:none">
+<span style="position:absolute;right:18px;bottom:6px;font:800 130px/1 var(--font-display);opacity:.22">{{pt.mark}}</span>
+<sc-if value="{{plShowPlay}}" hint-placeholder-val="{{ false }}"><span style="position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:28px;background:rgba(255,255,255,.92);color:#101010;display:grid;place-items:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span></sc-if>
+<span style="position:absolute;left:12px;right:12px;bottom:10px;display:flex;flex-direction:column;gap:6px"><span style="font:700 11px/1 var(--font-ui);opacity:.9">{{plTime}}</span><span style="display:block;height:4px;border-radius:2px;background:rgba(255,255,255,.25)"><span style="display:block;width:{{plPct}};height:100%;border-radius:2px;background:var(--fam-orange-cta)"></span></span></span>
+<sc-if value="{{plEnded}}" hint-placeholder-val="{{ false }}"><span style="position:absolute;inset:0;background:rgba(0,0,0,.72);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:0 24px"><span style="font:700 16px/1.3 var(--font-ui);letter-spacing:-0.03em">{{endTitle}}</span><span style="font:500 13px/1.4 var(--font-ui);color:rgba(255,255,255,.8)">{{endSub}}</span></span></sc-if>
+</button>
+<div style="display:flex;flex-direction:column;gap:4px"><h1 style="margin:0;font:700 22px/1.2 var(--font-ui);letter-spacing:-0.05em">{{plTitle}}</h1><span style="font:500 13px/1.4 var(--font-ui);color:var(--fg-dim)">{{plSub}}</span></div>
+<div style="display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:20px;border:1px solid {{nextBd}};background:{{nextBg}}">
+<div style="font:700 12px/1.3 var(--font-ui);color:var(--fg-dim)">{{nextKicker}}</div>
+<div style="font:700 15px/1.3 var(--font-ui);letter-spacing:-0.03em">{{nextTitle}}</div>
+<button onClick="{{nextAction}}" style="height:52px;border:0;border-radius:50px;background:var(--fam-orange-cta);color:#101010;font:700 16px/1 var(--font-ui);letter-spacing:-0.04em;box-shadow:var(--shadow-cta)">{{nextBtn}}</button>
+</div>
+<button onClick="{{openCourse}}" style="height:48px;border-radius:50px;border:1px solid var(--surf-stroke);background:transparent;color:var(--fg-1);font:700 14px/1 var(--font-ui);letter-spacing:-0.04em">See all {{pt.unit}}s</button>
+</div>
+</sc-if>
+
+<!-- UNLOCKED -->
+<sc-if value="{{showDone}}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;padding:28px 24px;display:flex;flex-direction:column;gap:18px;align-items:center;text-align:center;background:radial-gradient(circle at 50% 22%,rgb(30,100,45) 0%,#0F0E10 60%)">
+<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;width:100%">
+<svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#F5F5F5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12l3 3 6-6"/></svg>
+<h1 style="margin:0;font:700 26px/1.2 var(--font-ui);letter-spacing:-0.05em">{{doneTitle}}</h1>
+<div style="font:500 14px/1.45 var(--font-ui);color:var(--fg-dim)">{{doneSub}}</div>
+<div style="margin-top:8px;width:100%;box-sizing:border-box;border-radius:18px;border:1px solid var(--surf-stroke);background:var(--surf-card);padding:14px;display:flex;flex-direction:column;gap:8px;text-align:left">
+<div style="font:700 14px/1.3 var(--font-ui);letter-spacing:-0.03em">{{dn.name}}</div>
+<sc-for list="{{dn.items}}" as="i" hint-placeholder-count="2"><div style="display:flex;gap:8px;font:500 13px/1.3 var(--font-ui);color:var(--fg-dim)"><span style="color:var(--green-soft)">✓</span><span>{{i}}</span></div></sc-for>
+<div style="height:1px;background:var(--surf-divider)"></div>
+<div style="display:flex;justify-content:space-between;font:500 14px/1.3 var(--font-ui)"><span style="color:var(--fg-dim)">You paid</span><b style="font-weight:700">₹{{dn.paid}}</b></div>
+<div style="font:500 12px/1.4 var(--font-ui);color:var(--fg-dim)">{{dn.hint}}</div>
+</div>
+</div>
+<button onClick="{{doneWatch}}" style="width:100%;height:52px;border:0;border-radius:50px;background:var(--fam-orange-cta);color:#101010;font:700 16px/1 var(--font-ui);letter-spacing:-0.04em;box-shadow:var(--shadow-cta)">{{doneBtn}}</button>
+<button onClick="{{doneBack}}" style="width:100%;height:48px;border-radius:50px;border:1px solid var(--surf-stroke);background:transparent;color:var(--fg-1);font:700 14px/1 var(--font-ui);letter-spacing:-0.04em">{{doneBackLabel}}</button>
+</div>
+</sc-if>
+
+<!-- LIBRARY -->
+<sc-if value="{{showLibrary}}" hint-placeholder-val="{{ false }}">
+<div class="noscroll" style="position:absolute;inset:0;overflow-y:auto;padding:20px 20px 28px;display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;align-items:center;gap:12px">
+<button onClick="{{goHome}}" aria-label="Back to catalogue" style="width:44px;height:44px;border-radius:22px;border:1px solid var(--surf-stroke);background:transparent;color:var(--fg-1);display:flex;align-items:center;justify-content:center"><svg width="18" height="14" viewBox="0 0 18 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 1L1 7l6 6"/><path d="M1 7h16"/></svg></button>
+<h1 style="margin:0;font:700 24px/1.15 var(--font-ui);letter-spacing:-0.05em">My library</h1>
+</div>
+<sc-if value="{{libHasItems}}" hint-placeholder-val="{{ false }}">
+<div style="border-radius:24px;border:1px solid var(--surf-stroke);background:linear-gradient(#1F1F1F,#0A0A0A);padding:16px;display:flex;flex-direction:column;gap:6px">
+<div style="font:700 12px/1.3 var(--font-ui);color:var(--fg-dim)">You have unlocked</div>
+<div style="display:flex;align-items:baseline;gap:8px"><span style="font:800 34px/1 var(--font-display);letter-spacing:-0.05em;color:var(--fam-orange-soft)">{{libUnlocked}}</span><span style="font:600 14px/1.3 var(--font-ui)">for ₹{{libSpent}}</span></div>
+<div style="font:500 12px/1.4 var(--font-ui);color:var(--fg-dim)">Yours for good. No expiry, no renewal.</div>
+</div>
+</sc-if>
+<sc-for list="{{libRows}}" as="l" hint-placeholder-count="2">
+<div style="border-radius:20px;border:1px solid var(--surf-stroke);background:var(--surf-card);padding:14px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;gap:12px;align-items:center">
+<span style="position:relative;width:56px;height:72px;flex:none;border-radius:12px;overflow:hidden;background:linear-gradient(160deg,{{l.g1}},{{l.g2}})"><span style="position:absolute;left:6px;bottom:-4px;font:800 40px/1 var(--font-display);opacity:.3">{{l.mark}}</span></span>
+<span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px"><span style="font:700 15px/1.3 var(--font-ui);letter-spacing:-0.04em">{{l.name}}</span><span style="font:500 12px/1.3 var(--font-ui);color:var(--fg-dim)">{{l.sub}}</span></span>
+</div>
+<div style="display:flex;gap:4px"><sc-for list="{{l.bars}}" as="b" hint-placeholder-count="8"><span style="flex:1;height:4px;border-radius:2px;background:{{b.bg}}"></span></sc-for></div>
+<div style="display:flex;gap:8px"><button onClick="{{l.cont}}" style="flex:1;height:44px;border:0;border-radius:22px;background:var(--fg-2);color:#101010;font:700 14px/1 var(--font-ui)">{{l.contLabel}}</button><button onClick="{{l.more}}" style="flex:1;height:44px;border-radius:22px;border:1px solid var(--surf-stroke);background:transparent;color:var(--fg-1);font:700 14px/1 var(--font-ui)">{{l.moreLabel}}</button></div>
+</div>
+</sc-for>
+<sc-if value="{{libEmpty}}" hint-placeholder-val="{{ false }}"><div style="padding:32px 12px;text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center"><div style="font:500 14px/1.5 var(--font-ui);color:var(--fg-dim)">Nothing here yet. Watch a free preview, then unlock just the parts you want.</div><button onClick="{{goHome}}" style="height:48px;padding:0 24px;border:0;border-radius:24px;background:var(--fam-orange-cta);color:#101010;font:700 14px/1 var(--font-ui)">Browse the catalogue</button></div></sc-if>
+</div>
+</sc-if>
+
+<!-- SHEETS -->
+<sc-if value="{{showSheet}}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;background:var(--surf-overlay);display:flex;flex-direction:column;justify-content:flex-end">
+<div style="background:var(--surf-sheet);color:var(--fg-dark);border-radius:42px 42px 0 0;border:2px solid #fff;border-bottom:0;padding:24px 20px;display:flex;flex-direction:column;gap:14px;animation:slideUp 240ms ease-out">
+<div style="display:flex;align-items:center;justify-content:space-between"><h2 style="margin:0;font:700 22px/1.2 var(--font-ui);letter-spacing:-0.05em">{{payTitle}}</h2><button onClick="{{closeSheet}}" aria-label="Close" style="width:44px;height:44px;flex:none;border-radius:22px;border:0;background:var(--surf-sheet-2);color:var(--fg-dark);display:grid;place-items:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div style="font:700 14px/1.3 var(--font-ui)">{{payFor}}</div>
+<div style="display:flex;flex-direction:column;gap:8px">
+<sc-for list="{{payItems}}" as="i" hint-placeholder-count="3"><div style="display:flex;justify-content:space-between;gap:12px;font:500 14px/1.3 var(--font-ui)"><span style="color:var(--fg-dark-muted)">{{i.t}}</span><b style="font-weight:700">{{i.p}}</b></div></sc-for>
+<sc-if value="{{paySaving}}" hint-placeholder-val="{{ false }}"><div style="display:flex;justify-content:space-between;font:700 14px/1.3 var(--font-ui);color:#1B7A3E"><span>Bundle saving</span><span>−₹{{paySavingAmt}}</span></div></sc-if>
+</div>
+<sc-if value="{{coinRow}}" hint-placeholder-val="{{ false }}"><button onClick="{{toggleCoins}}" aria-pressed="{{coinsOn}}" style="min-height:52px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 16px;border-radius:16px;border:1.5px solid {{coinBd}};background:transparent;color:var(--fg-dark);font:700 14px/1.3 var(--font-ui);text-align:left"><span>Use ₹{{coinMax}} of reward coins</span><span style="width:22px;height:22px;border-radius:11px;border:2px solid {{coinBd}};background:{{coinFill}}"></span></button></sc-if>
+<div style="height:1px;background:#D8D8D8"></div>
+<div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font:700 15px/1.3 var(--font-ui)">Total</span><span style="font:800 26px/1 var(--font-display);letter-spacing:-0.04em">₹{{payTotal}}</span></div>
+<sc-if value="{{payFailed}}" hint-placeholder-val="{{ false }}"><div style="padding:10px 14px;border-radius:14px;background:#FDECEC;color:#A12A2A;font:600 13px/1.4 var(--font-ui)">Payment didn't go through. You haven't been charged. Try again.</div></sc-if>
+<button onClick="{{payNow}}" disabled="{{payBusy}}" style="height:52px;border:0;border-radius:50px;background:var(--fam-orange-cta);color:#101010;font:700 16px/1 var(--font-ui);letter-spacing:-0.04em;opacity:{{payOp}}">{{payBtn}}</button>
+<div style="text-align:center;font:500 12px/1.4 var(--font-ui);color:var(--fg-dark-muted)">Paying with UPI · aarav@fam. What you unlock never expires.</div>
+</div>
+</div>
+</sc-if>
+
+</div>
+
+<!-- CONTROLS -->
+<div class="ctl noscroll" style="width:340px;height:844px;flex:none;box-sizing:border-box;overflow-y:auto;background:#fff;border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:14px;color:#141414">
+<div style="font:800 15px/1.2 'Manrope',sans-serif;letter-spacing:-0.03em">Prototype controls</div>
+<sc-for list="{{groups}}" as="g" hint-placeholder-count="4">
+<div style="display:flex;flex-direction:column;gap:6px">
+<div style="font:700 12px/1.2 'Manrope',sans-serif;color:#555">{{g.title}}</div>
+<div style="display:flex;gap:6px"><sc-for list="{{g.opts}}" as="o" hint-placeholder-count="2"><button onClick="{{o.pick}}" style="flex:1;min-height:40px;padding:6px 4px;border-radius:12px;border:1px solid #D0D0D0;background:{{o.bg}};color:{{o.fg}};font:700 12px/1.2 'Manrope',sans-serif">{{o.label}}</button></sc-for></div>
+</div>
+</sc-for>
+<div style="display:flex;gap:6px">
+<button onClick="{{jumpEnd}}" style="flex:1;min-height:44px;border-radius:12px;border:1px solid #D0D0D0;background:#fff;color:#141414;font:700 12px/1.2 'Manrope',sans-serif">Jump to end of chapter</button>
+<button onClick="{{replayOb}}" style="flex:1;min-height:44px;border-radius:12px;border:1px solid #D0D0D0;background:#fff;color:#141414;font:700 12px/1.2 'Manrope',sans-serif">Replay onboarding</button>
+<button onClick="{{reset}}" style="flex:1;min-height:44px;border-radius:12px;border:1px solid #D0D0D0;background:#141414;color:#fff;font:700 12px/1.2 'Manrope',sans-serif">Reset</button>
+</div>
+<div style="font:500 11px/1.4 'Manrope',sans-serif;color:#666">Creators, courses, series and prices are made up for this prototype. Video is a placeholder.</div>
+</div>
+
+</div>
+</template>
+<script>
+if(/[?&]panel/.test(location.search))document.body.classList.add('showpanel');
+const ST_H=924;
+class DCLogic{
+  constructor(p){this.props=p||{};this.state={};this._q=false}
+  setState(p){this.state=Object.assign({},this.state,typeof p==='function'?p(this.state):p);this._sched()}
+  _sched(){if(this._q)return;this._q=true;queueMicrotask(()=>{this._q=false;window.__render&&window.__render()})}
+}
+
+
+const TITLES = [
+  { id: 'money101', name: 'Money 101: invest your first ₹500', cat: 'Finance', kind: 'course', creator: 'Aman Verma', init: 'A', bio: 'CA · 9 years teaching money to teens', stats: '4.8 rating · 12K learners',
+    about: 'Learn how money grows, what a SIP is and how to start with ₹100. Plain language, no jargon, made for first-time investors.', g: ['#2F6B4F', '#10261C'], mark: '₹', bundle: 149,
+    chapters: [['Why money loses value', 8, 29], ['Needs vs wants', 7, 29], ['What is a mutual fund', 11, 29], ['SIP in ₹100', 9, 39], ['Reading a fund page', 12, 39], ['Gold, FD or stocks', 10, 39], ['Tax on teen income', 8, 29], ['Your first ₹500 plan', 12, 39]] },
+  { id: 'pocket', name: 'Budget your pocket money', cat: 'Finance', kind: 'course', creator: 'Riya Menon', init: 'R', bio: 'Money creator · 280K followers', stats: '4.7 rating · 8K learners',
+    about: 'A simple system to see where your pocket money goes and save for the thing you actually want.', g: ['#8A5A1F', '#2A1A08'], mark: '%', bundle: 69,
+    chapters: [['Where does it all go', 6, 19], ['The 50-30-20 rule', 7, 19], ['Track it in 2 minutes a day', 6, 19], ['Saving for a big buy', 8, 19], ['Say no without feeling bad', 7, 19]] },
+  { id: 'physics', name: 'Class 12 Physics: Electrostatics', cat: 'Study', kind: 'course', creator: 'Prof. Nair', init: 'N', bio: 'Physics teacher · 15 years', stats: '4.9 rating · 21K learners',
+    about: 'The full chapter in six short lessons, with solved board-style questions after each one.', g: ['#2B4A8A', '#0E1830'], mark: 'Φ', bundle: 149,
+    chapters: [["Charge and Coulomb's law", 14, 39], ['Electric field', 16, 39], ['Field lines and dipoles', 13, 39], ["Gauss's law", 18, 49], ['Potential and energy', 17, 49], ['Capacitors', 15, 49]] },
+  { id: 'jeemaths', name: 'JEE Maths: calculus, chapter by chapter', cat: 'Study', kind: 'course', creator: 'Karan Sir', init: 'K', bio: 'IIT alum · JEE mentor', stats: '4.8 rating · 17K learners',
+    about: 'Stuck on one topic? Buy just that chapter. Each one comes with tricks and 10 practice problems.', g: ['#5B2F8A', '#1A0E2A'], mark: '∫', bundle: 199,
+    chapters: [['Limits made easy', 15, 49], ['Continuity and tricks', 12, 49], ['Derivatives from scratch', 18, 59], ['Applications of derivatives', 20, 59], ['Integration basics', 18, 59], ['Definite integrals', 17, 59]] },
+  { id: 'edit', name: 'Edit reels on your phone', cat: 'Skills', kind: 'course', creator: 'Dev Kapoor', init: 'D', bio: 'Video editor · 1.2M followers', stats: '4.6 rating · 15K learners',
+    about: 'From raw clips to a reel people finish watching. Free apps only, nothing to buy.', g: ['#8A2F4F', '#2A0E18'], mark: '▶', bundle: 119,
+    chapters: [['Set up your phone', 5, 25], ['Cuts that feel smooth', 8, 25], ['Text and captions', 7, 25], ['Music and beat sync', 9, 25], ['Colour and filters', 7, 25], ['Transitions that work', 8, 25], ['Export and post', 5, 25]] },
+  { id: 'hostel', name: 'Hostel Diaries', cat: 'Mini series', kind: 'series', creator: 'Bench Studios', init: 'B', bio: 'Comedy mini series', stats: '2.4M views · 4 min episodes',
+    about: 'Four roommates, one tiny room, zero privacy. A comedy in ten bite-sized episodes.', g: ['#B3541E', '#2A1208'], mark: 'H', bundle: 49,
+    chapters: [['Move-in day', 4, 7], ['The roommate', 4, 7], ['Mess food', 4, 7], ['Midnight Maggi', 4, 7], ['Warden alert', 4, 7], ['Exam eve', 4, 7], ['The prank', 4, 7], ['Wi-Fi password', 4, 7], ['Home call', 4, 7], ['Farewell', 4, 7]] },
+  { id: 'lastbench', name: 'Last Bench', cat: 'Mini series', kind: 'series', creator: 'Nila Pictures', init: 'N', bio: 'Teen thrillers', stats: '1.1M views · 5 min episodes',
+    about: 'A missing notebook, a locked classroom and someone in the back row who knows too much.', g: ['#2F3A4A', '#0C1016'], mark: 'L', bundle: 45,
+    chapters: [['The new kid', 5, 9], ['A missing notebook', 5, 9], ['Back row secrets', 5, 9], ['The substitute', 5, 9], ['Locked classroom', 5, 9], ['Who was there', 5, 9], ['The photograph', 5, 9], ['Last bell', 5, 9]] },
+  { id: 'cricket', name: 'Cricket Brain: how captains think', cat: 'Mini series', kind: 'series', creator: 'The Pavilion', init: 'P', bio: 'Cricket storytellers', stats: '640K views · 6 min episodes',
+    about: 'Six short stories from inside the captain’s head, from the toss to the last ball.', g: ['#1E6F8A', '#08222C'], mark: 'C', bundle: 59,
+    chapters: [['The toss', 6, 15], ['Reading the pitch', 6, 15], ['Field placements', 6, 15], ['Bowling changes', 6, 15], ['Pressure overs', 6, 15], ['The last ball', 6, 15]] }
+];
+const CATS = ['all', 'Mini series', 'Finance', 'Study', 'Skills'];
+const OB_IDS = ['hostel', 'physics', 'lastbench', 'edit', 'money101', 'cricket'];
+const KIND_LABEL = (t) => (t.kind === 'series' ? 'MINI SERIES' : t.cat.toUpperCase());
+const T = (id) => TITLES.find((x) => x.id === id);
+const inr = (n) => { const s = String(Math.round(n)); return s.length > 3 ? s.slice(0, -3) + ',' + s.slice(-3) : s; };
+const mmss = (t) => { t = Math.max(0, Math.round(t)); return Math.floor(t / 60) + ':' + (t % 60 < 10 ? '0' : '') + (t % 60); };
+const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+const unitOf = (ti) => (ti.kind === 'series' ? 'episode' : 'chapter');
+const PV_DUR = 20, PL_DUR = 24;
+const chPrice = (s, ti, i) => (i === 0 && s.settings.free === 'on' ? 0 : ti.chapters[i][2]);
+const ownedOf = (s, id) => s.owned[id] || [];
+const canWatch = (s, ti, i) => chPrice(s, ti, i) === 0 || ownedOf(s, ti.id).includes(i);
+const remaining = (s, ti) => ti.chapters.map((c, i) => i).filter((i) => !canWatch(s, ti, i));
+const sumOf = (s, ti, idxs) => idxs.reduce((a, i) => a + chPrice(s, ti, i), 0);
+const allPaidSum = (s, ti) => ti.chapters.reduce((a, c, i) => a + chPrice(s, ti, i), 0);
+const bundleFor = (s, ti, idxs) => Math.min(sumOf(s, ti, idxs), Math.round((sumOf(s, ti, idxs) * ti.bundle) / allPaidSum(s, ti)));
+
+class Component extends DCLogic {
+  constructor(p) { super(p); this.tm = []; this.state = this.profile('new', {}); }
+  profile(user, keep) {
+    const ret = user === 'returning';
+    return Object.assign({
+      screen: 'ob', ob: 0, cat: 'all', q: '', tid: null, sel: [],
+      owned: ret ? { money101: [1, 2], hostel: [1, 2, 3] } : {}, doneCh: ret ? { money101: [0, 1], hostel: [0] } : {}, spent: ret ? 79 : 0,
+      last: ret ? { tid: 'money101', idx: 2 } : null, pv: { t: 0, on: false, ended: false }, pl: null, clock: 0,
+      sheet: null, pay: 'idle', buy: null, useCoins: false, coinBal: 120, unlocked: null,
+      settings: { pay: 'success', user, free: 'on', nudge: 'on' }
+    }, keep);
+  }
+  later(fn, ms) { this.tm.push(setTimeout(fn, ms)); }
+  clearTimers() { this.tm.forEach(clearTimeout); this.tm = []; }
+  componentDidMount() { this.timer = setInterval(() => this.tick(), 1000); }
+  componentWillUnmount() { clearInterval(this.timer); this.clearTimers(); }
+  tick() {
+    const s = this.state;
+    if (s.screen === 'ob') { this.setState({ clock: (s.clock || 0) + 1 }); return; }
+    if (s.screen === 'title' && s.pv.on && !s.pv.ended) {
+      const t = s.pv.t + 1;
+      this.setState({ pv: t >= PV_DUR ? { t: PV_DUR, on: false, ended: true } : { t, on: true, ended: false } });
+    } else if (s.screen === 'player' && s.pl && s.pl.on && !s.pl.ended && !s.sheet) {
+      const t = s.pl.t + 1;
+      if (t >= PL_DUR) this.finishChapter(); else this.setState({ pl: Object.assign({}, s.pl, { t }) });
+    }
+  }
+  finishChapter() {
+    const s = this.state, p = s.pl;
+    if (!p) return;
+    const d = s.doneCh[p.tid] || [];
+    this.setState({ pl: Object.assign({}, p, { t: PL_DUR, on: false, ended: true }), doneCh: Object.assign({}, s.doneCh, { [p.tid]: d.includes(p.idx) ? d : d.concat([p.idx]) }) });
+  }
+  openTitle(id, autoplay) { this.setState({ screen: 'title', tid: id, sel: [], pv: { t: 0, on: autoplay !== false, ended: false }, sheet: null }); }
+  watch(tid, i) { this.setState({ screen: 'player', tid, pl: { tid, idx: i, t: 0, on: true, ended: false }, sheet: null, last: { tid, idx: i } }); }
+  openPay(tid, idxs, bundle, price) { this.setState({ buy: { tid, idxs: idxs.slice().sort((a, b) => a - b), bundle, price }, sheet: 'pay', pay: 'idle', useCoins: false }); }
+  setSetting(key, val) {
+    if (key === 'user') { this.clearTimers(); this.setState(this.profile(val, { screen: this.state.screen === 'ob' ? 'ob' : 'home' })); return; }
+    const settings = Object.assign({}, this.state.settings, { [key]: val });
+    const next = { settings };
+    if (key === 'free' && this.state.tid) { const ti = T(this.state.tid); next.sel = this.state.sel.filter((i) => !(i === 0 && val === 'on') && !canWatch(Object.assign({}, this.state, { settings }), ti, i)); }
+    this.setState(next);
+  }
+  renderVals() {
+    const s = this.state, st = s.settings;
+    const ti = T(s.tid || 'money101'), unit = unitOf(ti), own = ownedOf(s, ti.id);
+    const rem = remaining(s, ti), sumRem = sumOf(s, ti, rem), disc = rem.length ? bundleFor(s, ti, rem) : 0;
+    const sel = s.sel.slice().sort((a, b) => a - b), selSum = sumOf(s, ti, sel);
+    const coversAll = sel.length > 0 && rem.length > 0 && sel.length === rem.length;
+    const selTotal = coversAll ? Math.min(selSum, disc) : selSum;
+    const nudge = st.nudge === 'on' && sel.length >= 2 && !coversAll && selSum >= disc && disc < sumRem;
+    const doneOf = (id) => s.doneCh[id] || [];
+    // ---- onboarding
+    const ob = [
+      { t: 'Unlock just what you need', sub: 'Mini series, courses, study and skills. Unlock one episode or chapter at a time.' },
+      { t: 'Try it free first', sub: 'Every title has a free preview, and the first part is often free too.' },
+      { t: 'Unlock it, keep it', sub: 'No subscription, no expiry. Everything you unlock stays in your library.' }
+    ];
+    const ck = s.clock || 0, obFront = Math.floor(ck / 2) % OB_IDS.length;
+    const obFan = OB_IDS.map((id, k) => {
+      const t = T(id), sl = (k - obFront + OB_IDS.length) % OB_IDS.length, vis = sl < 3;
+      const line = t.kind === 'series' ? 'Episode 1 free · then ₹' + t.chapters[1][2] : 'Chapter 1 free · then ₹' + t.chapters[1][2];
+      return { g1: t.g[0], g2: t.g[1], mark: t.mark, kind: KIND_LABEL(t), name: t.name, line, op: vis ? 1 - sl * 0.22 : 0, z: 10 - sl,
+        xf: vis ? 'translate(' + sl * 34 + 'px,' + (-sl * 12) + 'px) scale(' + (1 - sl * 0.07) + ') rotate(' + sl * 3 + 'deg)' : 'translate(120px,-30px) scale(.8)' };
+    });
+    const obCat = T(OB_IDS[obFront]).cat;
+    const obKinds = ['Mini series', 'Finance', 'Study', 'Skills'].map((c) => ({ label: c, bd: c === obCat ? 'var(--fam-orange-cta)' : 'var(--surf-stroke)', bg: c === obCat ? 'rgba(255,173,0,.14)' : 'transparent', fg: c === obCat ? 'var(--fam-orange-soft)' : 'var(--fg-dim)' }));
+    const pvT = T(ck % 8 < 4 ? 'hostel' : 'money101'), obPhase = ck % 4;
+    const obPv = { g1: pvT.g[0], g2: pvT.g[1], mark: pvT.mark, name: pvT.name + ' · ' + (pvT.kind === 'series' ? 'Episode 1' : 'Chapter 1'), pct: (12 + obPhase * 22) + '%', part: pvT.kind === 'series' ? 'Episode 1 · ' + pvT.chapters[0][1] + ' min' : 'Chapter 1 · ' + pvT.chapters[0][1] + ' min' };
+    const obOwnN = 1 + (ck % 4), obBars = new Array(10).fill(0).map((z, i) => ({ bg: i < obOwnN ? 'var(--green-soft)' : 'rgba(255,255,255,.14)' }));
+    // ---- catalogue
+    const q = s.q.trim().toLowerCase();
+    const list = TITLES.filter((t) => !(s.cat === 'all' && !q && t.id === 'hostel') && (s.cat === 'all' || t.cat === s.cat) && (!q || (t.name + ' ' + t.creator + ' ' + t.cat).toLowerCase().indexOf(q) >= 0))
+    .sort((x, y) => (s.cat === 'all' && !q ? (y.kind === 'series') - (x.kind === 'series') : 0)).map((t) => {
+      const paid = t.chapters.map((c, i) => chPrice(s, t, i)).filter((p) => p > 0);
+      return { name: t.name, creator: t.creator, g1: t.g[0], g2: t.g[1], mark: t.mark, kindLabel: t.kind === 'series' ? 'SERIES' : t.cat.toUpperCase(),
+        meta: plural(t.chapters.length, unitOf(t)) + ' · from ₹' + Math.min.apply(null, paid), pill: st.free === 'on' ? (t.kind === 'series' ? 'Episode 1 free' : 'Chapter 1 free') : 'Free preview',
+        open: () => this.openTitle(t.id) };
+    });
+    const libIds = Object.keys(s.owned).filter((id) => (s.owned[id] || []).length).concat(Object.keys(s.doneCh).filter((id) => !(s.owned[id] || []).length && (s.doneCh[id] || []).length));
+    // ---- title page
+    const rows = ti.chapters.map((c, i) => {
+      const p = chPrice(s, ti, i), can = canWatch(s, ti, i), picked = sel.includes(i), isOwn = own.includes(i), watched = doneOf(ti.id).includes(i);
+      return { n: i + 1, title: c[0], meta: c[1] + ' min' + (watched ? ' · Watched' : ''), canWatch: can, isLocked: !can && !picked, picked,
+        chip: isOwn ? 'Owned' : p === 0 ? 'Free' : '₹' + p, chipBg: can ? 'var(--green-tint)' : picked ? 'var(--fam-orange-cta)' : 'rgba(255,255,255,.1)', chipFg: can ? 'var(--green-soft)' : picked ? '#101010' : 'var(--fg-1)',
+        ctlBg: picked ? 'var(--fam-orange-cta)' : can ? 'rgba(255,255,255,.1)' : 'transparent', ctlFg: picked ? '#101010' : '#FFFFFF', ctlBd: picked ? 'var(--fam-orange-cta)' : can ? 'transparent' : 'var(--surf-stroke)',
+        bd: picked ? 'var(--fam-orange-cta)' : 'var(--surf-stroke)', bw: picked ? '2px' : '1px', bg: picked ? 'rgba(255,173,0,.12)' : 'var(--surf-card)',
+        tap: () => { if (can) this.watch(ti.id, i); else { const c2 = this.state; this.setState({ sel: c2.sel.includes(i) ? c2.sel.filter((x) => x !== i) : c2.sel.concat([i]) }); } } };
+    });
+    const pv = s.pv;
+    // ---- player
+    const pl = s.pl || { tid: ti.id, idx: 0, t: 0, on: false, ended: false };
+    const pt = T(pl.tid), pu = unitOf(pt), pch = pt.chapters[pl.idx], psecs = pch[1] * 60, ni = pl.idx + 1, hasNext = ni < pt.chapters.length;
+    const nextOk = hasNext && canWatch(s, pt, ni), nextPrice = hasNext ? chPrice(s, pt, ni) : 0;
+    // ---- unlocked screen
+    const un = s.unlocked, unT = T(un ? un.tid : ti.id), unU = unitOf(unT);
+    const unRem = remaining(s, unT).length;
+    // ---- pay sheet
+    const buy = s.buy, bt = T(buy ? buy.tid : ti.id), bu = unitOf(bt), bsum = buy ? sumOf(s, bt, buy.idxs) : 0;
+    const coinMax = buy ? Math.min(s.coinBal, Math.floor(buy.price * 0.1)) : 0, payTotal = buy ? buy.price - (s.useCoins ? coinMax : 0) : 0;
+    const payItems = buy ? buy.idxs.slice(0, 4).map((i) => ({ t: (i + 1) + '. ' + bt.chapters[i][0], p: '₹' + chPrice(s, bt, i) })).concat(buy.idxs.length > 4 ? [{ t: '+ ' + plural(buy.idxs.length - 4, bu), p: '₹' + sumOf(s, bt, buy.idxs.slice(4)) }] : []) : [];
+    const seg = (key, title, opts) => ({ title, opts: opts.map((o) => ({ label: o[1], pick: () => this.setSetting(key, o[0]), bg: st[key] === o[0] ? '#141414' : '#FFFFFF', fg: st[key] === o[0] ? '#FFFFFF' : '#141414' })) });
+    // ---- library
+    const libRows = libIds.map((id) => {
+      const t = T(id), u = unitOf(t), acc = t.chapters.map((c, i) => canWatch(s, t, i)), done = doneOf(id), left = remaining(s, t);
+      const nextIdx = acc.findIndex((a, i) => a && !done.includes(i));
+      return { name: t.name, g1: t.g[0], g2: t.g[1], mark: t.mark, sub: acc.filter(Boolean).length + ' of ' + t.chapters.length + ' ' + u + 's unlocked · ' + done.length + ' watched',
+        bars: t.chapters.map((c, i) => ({ bg: done.includes(i) ? 'var(--green-soft)' : acc[i] ? 'var(--fam-orange-cta)' : 'rgba(255,255,255,.14)' })),
+        contLabel: nextIdx >= 0 ? 'Continue ' + u + ' ' + (nextIdx + 1) : 'Watch again', cont: () => this.watch(id, nextIdx >= 0 ? nextIdx : 0),
+        moreLabel: left.length ? 'Unlock more' : 'Open', more: () => this.openTitle(id, false) };
+    });
+    const totalParts = Object.keys(s.owned).reduce((a, id) => a + (s.owned[id] || []).length, 0);
+    return {
+      showOb: s.screen === 'ob', showHome: s.screen === 'home', showTitle: s.screen === 'title', showPlayer: s.screen === 'player', showDone: s.screen === 'done', showLibrary: s.screen === 'library',
+      obFan, obKinds, obPv, obOwn: obOwnN, obBars, obOwnLine: 'Episode ' + obOwnN + ' unlocked for ₹7',
+      ob1: s.ob === 0, ob2: s.ob === 1, ob3: s.ob === 2, obTitle: ob[s.ob].t, obSub: ob[s.ob].sub, obCta: s.ob === 2 ? 'Start exploring' : 'Next',
+      obDots: ob.map((o, i) => ({ w: i === s.ob ? '20px' : '6px', c: i === s.ob ? '#F5F5F5' : '#4A474A' })),
+      obNext: () => { if (this.state.ob < 2) this.setState({ ob: this.state.ob + 1 }); else this.setState({ screen: 'home', ob: 0 }); },
+      obSkip: () => this.setState({ screen: 'home', ob: 0 }),
+      // home
+      q: s.q, search: (e) => this.setState({ q: e.target.value }),
+      cats: CATS.map((c) => ({ label: c === 'all' ? 'All' : c, on: s.cat === c, bd: s.cat === c ? 'var(--fam-orange-cta)' : 'var(--surf-stroke)', bg: s.cat === c ? 'rgba(255,173,0,.14)' : 'transparent', fg: s.cat === c ? 'var(--fam-orange-soft)' : 'var(--fg-1)', pick: () => this.setState({ cat: c }) })),
+      list, listEmpty: list.length === 0,
+      heroOn: s.cat === 'all' && !q, hero: (() => { const h = T('hostel'); return { name: h.name, sub: 'Episode 1 free · ' + h.chapters.length + ' episodes from ₹' + h.chapters[0][2], g1: h.g[0], g2: h.g[1], mark: h.mark, open: () => this.openTitle(h.id) }; })(),
+      hasCont: !!s.last, cont: (() => { if (!s.last) return { name: '', sub: '', g1: '#000', g2: '#000', tap: () => {} }; const t = T(s.last.tid); return { name: t.name, sub: unitOf(t) + ' ' + (s.last.idx + 1) + ' · ' + t.chapters[s.last.idx][0], g1: t.g[0], g2: t.g[1], tap: () => this.watch(s.last.tid, s.last.idx) }; })(),
+      libCount: libIds.length ? '· ' + libIds.length : '', goLibrary: () => this.setState({ screen: 'library' }), goHome: () => this.setState({ screen: 'home', sheet: null }),
+      // title page
+      tp: { name: ti.name, creator: ti.creator, init: ti.init, bio: ti.bio, stats: ti.stats, about: ti.about, g1: ti.g[0], g2: ti.g[1], mark: ti.mark, unit, kindLabel: ti.kind === 'series' ? 'MINI SERIES' : ti.cat.toUpperCase() },
+      pvLabel: 'Free preview', pvTime: mmss((pv.t / PV_DUR) * 90) + ' / 1:30', pvPct: (pv.t / PV_DUR) * 100 + '%', pvShowPlay: !pv.on, pvEnded: pv.ended, pvAria: pv.on ? 'Pause the preview' : 'Play the preview',
+      pvToggle: () => { const c = this.state; this.setState({ pv: c.pv.ended ? { t: 0, on: true, ended: false } : { t: c.pv.t, on: !c.pv.on, ended: false } }); },
+      hasBundle: rem.length >= 2 && disc < sumRem,
+      bundleTitle: own.length ? 'Unlock the remaining ' + plural(rem.length, unit) : (ti.kind === 'series' ? 'Whole season' : 'Full course') + ' · ' + plural(ti.chapters.length, unit),
+      bundleSub: 'Get all ' + rem.length + ' for ₹' + disc + ' instead of ₹' + sumRem + '. You save ₹' + (sumRem - disc) + '.', bundleBtn: '₹' + disc,
+      buyBundle: () => this.openPay(ti.id, rem, true, disc),
+      chHead: plural(ti.chapters.length, unit).replace(/^\d+ /, '') .replace(/^./, (c) => c.toUpperCase()) + ' · ' + own.length + ' of ' + ti.chapters.length + ' yours',
+      rows, hasSel: sel.length > 0, selLabel: plural(sel.length, unit) + (coversAll && selTotal < selSum ? ' · bundle price' : ''), selTotal: inr(selTotal),
+      clearSel: () => this.setState({ sel: [] }),
+      unlockSel: () => this.openPay(ti.id, sel, coversAll && disc < selSum, selTotal),
+      showNudge: nudge, nudgeText: 'Get all ' + rem.length + ' remaining for ₹' + disc + ' instead of ₹' + selSum + '.', nudgeGo: () => this.openPay(ti.id, rem, true, disc),
+      // player
+      pt: { name: pt.name, g1: pt.g[0], g2: pt.g[1], mark: pt.mark, unit: pu },
+      plTime: mmss((pl.t / PL_DUR) * psecs) + ' / ' + mmss(psecs), plPct: (pl.t / PL_DUR) * 100 + '%', plShowPlay: !pl.on && !pl.ended, plEnded: pl.ended, plAria: pl.on ? 'Pause' : 'Play',
+      plToggle: () => { const c = this.state; if (!c.pl) return; this.setState({ pl: c.pl.ended ? { tid: c.pl.tid, idx: c.pl.idx, t: 0, on: true, ended: false } : Object.assign({}, c.pl, { on: !c.pl.on }) }); },
+      plTitle: (pl.idx + 1) + '. ' + pch[0], plSub: pu.charAt(0).toUpperCase() + pu.slice(1) + ' ' + (pl.idx + 1) + ' of ' + pt.chapters.length + ' · ' + pch[1] + ' min',
+      endTitle: pl.ended ? (hasNext ? (nextOk ? 'Next ' + pu + ' is ready' : pu === 'episode' ? 'Want to know what happens next?' : 'Ready for the next chapter?') : pu === 'episode' ? 'That is a wrap' : 'Course complete') : '',
+      endSub: hasNext ? (nextOk ? 'Tap play next below.' : 'Unlock the next ' + pu + ' below to keep watching.') : 'You have reached the last ' + pu + '.',
+      nextKicker: hasNext ? (nextOk ? 'Up next' : 'Up next · ₹' + nextPrice) : 'The end', nextTitle: hasNext ? (ni + 1) + '. ' + pt.chapters[ni][0] : pt.name,
+      nextBtn: hasNext ? (nextOk ? 'Play next' : 'Unlock ₹' + nextPrice + ' and play') : 'Go to my library',
+      nextBd: hasNext && !nextOk ? 'var(--fam-orange-cta)' : 'var(--surf-stroke)', nextBg: hasNext && !nextOk ? 'rgba(255,173,0,.1)' : 'var(--surf-card)',
+      nextAction: () => { const c = this.state, p = c.pl; if (!p) return; const t = T(p.tid), n2 = p.idx + 1; if (n2 >= t.chapters.length) { this.setState({ screen: 'library' }); return; } if (canWatch(c, t, n2)) this.watch(p.tid, n2); else this.openPay(p.tid, [n2], false, chPrice(c, t, n2)); },
+      playerBack: () => { const c = this.state; this.setState({ screen: 'title', tid: c.pl ? c.pl.tid : c.tid, sel: [], pv: { t: 0, on: false, ended: false }, pl: c.pl ? Object.assign({}, c.pl, { on: false }) : null }); },
+      openCourse: () => { const c = this.state; this.setState({ screen: 'title', tid: c.pl ? c.pl.tid : c.tid, sel: [], pv: { t: 0, on: false, ended: false }, pl: c.pl ? Object.assign({}, c.pl, { on: false }) : null }); },
+      // unlocked
+      doneTitle: un ? (un.idxs.length === 1 ? unU.charAt(0).toUpperCase() + unU.slice(1) + ' ' + (un.idxs[0] + 1) + ' unlocked' : un.idxs.length + ' ' + unU + 's unlocked') : '', doneSub: 'Yours for good. No expiry, no renewal.', doneBackLabel: unT.kind === 'series' ? 'Back to the series' : 'Back to the course',
+      dn: un ? { name: unT.name, items: un.idxs.slice(0, 3).map((i) => unT.chapters[i][0]).concat(un.idxs.length > 3 ? ['and ' + (un.idxs.length - 3) + ' more'] : []), paid: inr(un.paid), hint: unRem ? plural(unRem, unU) + ' still locked. Unlock them any time.' : 'You now have the full ' + (unT.kind === 'series' ? 'series.' : 'course.') } : { name: '', items: [], paid: '', hint: '' },
+      doneBtn: un ? 'Watch ' + unU + ' ' + (un.idxs[0] + 1) : '', doneWatch: () => { const c = this.state; if (c.unlocked) this.watch(c.unlocked.tid, c.unlocked.idxs[0]); },
+      doneBack: () => { const c = this.state; this.setState({ screen: 'title', tid: c.unlocked ? c.unlocked.tid : c.tid, sel: [], pv: { t: 0, on: false, ended: false } }); },
+      // library
+      libRows, libEmpty: libRows.length === 0, libHasItems: libRows.length > 0, libUnlocked: plural(totalParts, 'part'), libSpent: inr(s.spent),
+      // pay sheet
+      showSheet: s.sheet === 'pay' && !!buy, closeSheet: () => this.setState({ sheet: null, pay: 'idle' }),
+      payTitle: buy ? 'Unlock ' + plural(buy.idxs.length, bu) : '', payFor: bt.name, payItems, paySaving: !!buy && buy.bundle && bsum > buy.price, paySavingAmt: inr(bsum - (buy ? buy.price : 0)),
+      coinRow: coinMax > 0, coinMax, coinsOn: s.useCoins, coinBd: s.useCoins ? '#181818' : '#C9C9C9', coinFill: s.useCoins ? '#181818' : 'transparent', toggleCoins: () => this.setState({ useCoins: !this.state.useCoins }),
+      payTotal: inr(payTotal), payFailed: s.pay === 'failed', payBusy: s.pay === 'processing', payOp: s.pay === 'processing' ? 0.6 : 1, payBtn: s.pay === 'processing' ? 'Paying…' : s.pay === 'failed' ? 'Try again' : 'Pay ₹' + inr(payTotal),
+      payNow: () => {
+        const c = this.state; if (!c.buy || c.pay === 'processing') return;
+        const coin = c.useCoins ? Math.min(c.coinBal, Math.floor(c.buy.price * 0.1)) : 0;
+        this.setState({ pay: 'processing' });
+        this.later(() => {
+          const d = this.state; if (!d.buy) return;
+          if (d.settings.pay === 'fail') { this.setState({ pay: 'failed' }); return; }
+          const have = d.owned[d.buy.tid] || [], merged = have.concat(d.buy.idxs.filter((i) => !have.includes(i)));
+          this.setState({ owned: Object.assign({}, d.owned, { [d.buy.tid]: merged }), spent: d.spent + d.buy.price - coin, coinBal: d.coinBal - coin, sheet: null, pay: 'idle', screen: 'done',
+            unlocked: { tid: d.buy.tid, idxs: d.buy.idxs.slice(), paid: d.buy.price - coin }, sel: [], useCoins: false, buy: null });
+        }, 1500);
+      },
+      // panel
+      groups: [seg('pay', 'Payment', [['success', 'Succeeds'], ['fail', 'Fails']]), seg('user', 'User', [['new', 'New user'], ['returning', 'Returning user']]), seg('free', 'First chapter free', [['on', 'On'], ['off', 'Off']]), seg('nudge', 'Bundle nudge', [['on', 'On'], ['off', 'Off']])],
+      jumpEnd: () => { const c = this.state; if (c.screen === 'player' && c.pl && !c.pl.ended) this.finishChapter(); else if (c.screen === 'title') this.setState({ pv: { t: PV_DUR, on: false, ended: true } }); },
+      replayOb: () => this.setState({ screen: 'ob', ob: 0, sheet: null }),
+      reset: () => { this.clearTimers(); this.setState(this.profile(this.state.settings.user, {})); }
+    };
+  }
+}
+
+
+(function(){
+const TPL=document.getElementById('tpl').content;
+const VOID=new Set(['input','img','br','hr','meta','link','source','wbr']);
+const esc=(s)=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const escA=(s)=>esc(s).replace(/"/g,'&quot;');
+const look=(sc,path)=>{let v=sc;for(const k of path.trim().split('.')){if(v==null)return undefined;v=v[k]}return v};
+const HOLE=/\{\{\s*([\w.]+)\s*\}\}/g;
+const sub=(str,sc,att)=>str.replace(HOLE,(m,p)=>{const v=look(sc,p);return v==null||v===false&&!att?'':(att?escA(v):esc(v))});
+let handlers=[];
+function ser(node,sc){
+  if(node.nodeType===3){const p=node.parentNode&&node.parentNode.nodeName.toLowerCase();return p==='style'?node.nodeValue:sub(node.nodeValue,sc,false)}
+  if(node.nodeType!==1)return '';
+  const tag=node.nodeName.toLowerCase();
+  if(tag==='sc-if'){const v=look(sc,(node.getAttribute('value')||'').replace(/[{}\s]/g,''));return v?kids(node,sc):''}
+  if(tag==='sc-for'){const list=look(sc,(node.getAttribute('list')||'').replace(/[{}\s]/g,''))||[];const as=node.getAttribute('as');let o='';list.forEach((it)=>{o+=kids(node,Object.assign({},sc,{[as]:it}))});return o}
+  let a='';
+  for(const at of node.getAttributeNames()){
+    const val=node.getAttribute(at);
+    if(/^on(click|input|change)$/i.test(at)){const m=val.match(/^\{\{\s*([\w.]+)\s*\}\}$/);const fn=m&&look(sc,m[1]);if(typeof fn==='function'){handlers.push(fn);a+=' data-h-'+at.slice(2).toLowerCase()+'="'+(handlers.length-1)+'"'}continue}
+    if(at==='disabled'){const m=val.match(/^\{\{\s*([\w.]+)\s*\}\}$/);if(m){if(look(sc,m[1]))a+=' disabled';continue}}
+    if(at==='hint-placeholder-val'||at==='hint-placeholder-count')continue;
+    a+=' '+at+'="'+sub(val,sc,true)+'"';
+  }
+  if(VOID.has(tag))return '<'+tag+a+'>';
+  return '<'+tag+a+'>'+kids(node,sc)+'</'+tag+'>';
+}
+function kids(n,sc){let o='';n.childNodes.forEach((c)=>{o+=ser(c,sc)});return o}
+function patchKids(a,b){
+  const ac=[...a.childNodes],bc=[...b.childNodes];
+  bc.forEach((n,i)=>{if(i>=ac.length)a.appendChild(n);else patch(ac[i],n,a)});
+  for(let i=ac.length-1;i>=bc.length;i--)a.removeChild(ac[i]);
+}
+function patch(a,b,parent){
+  if(a.nodeType!==b.nodeType||a.nodeName!==b.nodeName){parent.replaceChild(b,a);return}
+  if(a.nodeType!==1){if(a.nodeValue!==b.nodeValue)a.nodeValue=b.nodeValue;return}
+  for(const at of a.getAttributeNames())if(!b.hasAttribute(at))a.removeAttribute(at);
+  for(const at of b.getAttributeNames()){const v=b.getAttribute(at);if(a.getAttribute(at)!==v)a.setAttribute(at,v)}
+  if(a.nodeName==='INPUT'){const v=b.getAttribute('value')||'';if(a.value!==v&&!(a===document.activeElement&&a.type==='text'))a.value=v}
+  patchKids(a,b);
+}
+const root=document.getElementById('root');
+const comp=new Component({});
+window.__render=function(){
+  handlers=[];
+  const html=kids(TPL,Object.assign({},comp.renderVals()));
+  const t=document.createElement('template');t.innerHTML=html;
+  patchKids(root,t.content);
+};
+['click','input','change'].forEach((ev)=>document.addEventListener(ev,(e)=>{
+  const el=e.target.closest&&e.target.closest('[data-h-'+ev+']');if(!el)return;
+  const fn=handlers[+el.getAttribute('data-h-'+ev)];if(fn)fn(e);
+}));
+window.__render();
+comp.componentDidMount&&comp.componentDidMount();
+function fit(){const st=document.getElementById('root');const h=window.innerHeight;st.style.zoom=Math.min(1,h/ST_H)}
+window.addEventListener('resize',fit);fit();
+})();
+
+</script>
+</body>
+</html>
